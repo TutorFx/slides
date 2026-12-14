@@ -151,7 +151,7 @@ export type MotionTrack = MotionKey[] | ((frame: number) => number)
 export type MotionBodyChannel = 's' | 'x' | 'y' | 'sq' | 'rz' | 'rx' | 'ry' | 'o' | 'p'
 /** Canais por peça: x, y, z, rx, ry, rz, s, sx (escala só em x), sq, c (colapso: 0 repouso, 1 no ponto-âncora). */
 export type MotionPartChannel = 'x' | 'y' | 'z' | 'rx' | 'ry' | 'rz' | 's' | 'sx' | 'sq' | 'c'
-export interface pMotionPartTracks {
+export interface MotionPartTracks {
   delay?: number // frames até a peça começar (somado ao delay do clip)
   stagger?: number // frames entre nós de uma peça `each`
   reverse?: boolean // inverte a ordem da cascata (`each`)
