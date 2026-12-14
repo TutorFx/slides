@@ -1,0 +1,11 @@
+{
+  // Nuxt gera os tsconfig de verdade em .nuxt/ (npm run postinstall / nuxt prepare).
+  "files": [],
+  "references": [
+    { "path": "./.nuxt/tsconfig.app.json" },
+    { "path": "./.nuxt/tsconfig.server.json" },
+    { "path": "./.nuxt/tsconfig.shared.json" },
+    { "path": "./.nuxt/tsconfig.node.json" },
+    { "path": "./scripts/tsconfig.json" }
+  ]
+}
