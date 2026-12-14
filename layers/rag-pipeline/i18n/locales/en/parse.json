@@ -1,0 +1,26 @@
+{
+  "rag": {
+    "parse": {
+      "run": "Extract",
+      "runAgain": "Extract again",
+      "view": { "blocks": "Blocks", "json": "JSON", "md": "Markdown" },
+      "removed": "removed",
+      "noiseRemoved": "noise removed",
+      "type": {
+        "heading": "Heading",
+        "paragraph": "Paragraph",
+        "table": "Table",
+        "list": "List",
+        "meta": "Metadata"
+      },
+      "meta": {
+        "level": "level {n}",
+        "chars": "{n} character | {n} characters",
+        "table": "{rows} rows × {cols} columns",
+        "items": "{n} item | {n} items"
+      },
+      "noise": { "header": "header", "footer": "footer", "hyphenation": "hyphenation" },
+      "kv": { "source": "source", "page": "page", "section": "section" }
+    }
+  }
+}

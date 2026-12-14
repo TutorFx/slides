@@ -1,0 +1,21 @@
+{
+  "rag": {
+    "tests": {
+      "cfg": { "vetorial": "Vector only", "hibrida": "Hybrid", "rerank": "Hybrid + rerank" },
+      "metric": { "recall": "Recall{'@'}5", "mrr": "MRR", "ndcg": "nDCG{'@'}10", "fid": "Faithfulness" },
+      "baseline": "baseline",
+      "vsBaseline": "vs. vector only",
+      "gate": "CI gate",
+      "approved": "Passed",
+      "blocked": "Blocked",
+      "golden": "Golden set",
+      "passed": "{n} of {total} passed",
+      "colCase": "question → expected doc",
+      "colRank": "rank",
+      "rank": "#{n}",
+      "pass": "Pass",
+      "fail": "Fail",
+      "note": "Passes if the expected doc reaches the top-{k} (the LLM context). Sample of {n} out of {total} cases; illustrative values."
+    }
+  }
+}

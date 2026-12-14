@@ -1,8 +1,8 @@
 <template>
   <div class="head">
-    <div class="t-label anim" style="color: var(--muted)">{{ slide.kicker }}</div>
-    <h1 class="t-h1 anim d1" style="margin-top: 20px" v-html="slide.title" />
-    <p v-if="slide.lede" class="t-body-l anim d2">{{ slide.lede }}</p>
+    <div class="t-label anim" style="color: var(--muted)">{{ tx(slide.kicker) }}</div>
+    <h1 class="t-h1 anim d1" style="margin-top: 20px" v-html="tx(slide.title)" />
+    <p v-if="slide.lede" class="t-body-l anim d2">{{ tx(slide.lede) }}</p>
   </div>
   <div class="flow">
     <template v-for="(f, i) in slide.flow" :key="f.model">
@@ -14,7 +14,7 @@
         @pointerenter="emit('hover', f.model)"
         @pointerleave="emit('hover', null)"
       >
-        <span class="lbl"><span class="dot" /><b>{{ f.label }}</b><small>{{ f.cap }}</small></span>
+        <span class="lbl"><span class="dot" /><b>{{ tx(f.label) }}</b><small>{{ tx(f.cap) }}</small></span>
       </button>
       <span
         v-if="i < slide.flow.length - 1"
@@ -31,5 +31,6 @@
 import type { SummarySlide } from '../../../types/deck'
 
 defineProps<{ slide: SummarySlide }>()
+const { tx } = useDeckText()
 const emit = defineEmits<{ go: [id: string]; hover: [model: string | null] }>()
 </script>

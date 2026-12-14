@@ -47,11 +47,15 @@
     </section>
 
     <div class="chrome">
-      <span>{{ deck.footer }}</span>
+      <span>{{ tx(deck.footer) }}</span>
       <div class="right">
         <div class="nav">
-          <button id="prevB" aria-label="Anterior" @click="prev"><span class="ms">chevron_left</span></button>
-          <button id="nextB" aria-label="Próximo" @click="next"><span class="ms">chevron_right</span></button>
+          <button id="prevB" :aria-label="t('core.nav.prev')" @click="prev">
+            <span class="ms">chevron_left</span>
+          </button>
+          <button id="nextB" :aria-label="t('core.nav.next')" @click="next">
+            <span class="ms">chevron_right</span>
+          </button>
         </div>
         <span id="page" class="page">{{ cur + 1 }} / {{ ids.length }}</span>
       </div>
@@ -71,7 +75,9 @@ import type { Deck, DeckSceneApi, DemoCtx, DemoSlide, SceneLayoutMap, Slide } fr
 
 const props = defineProps<{ deck: Deck }>()
 const deck = props.deck
-useHead({ title: deck.title })
+const { tx } = useDeckText()
+const { t } = useI18n()
+useHead({ title: () => tx(deck.title) })
 
 const layout: Record<string, SceneLayoutMap> = deck.scene?.layout || {}
 const chromeless = new Set<string | undefined>(deck.chromeless) // (consultado com ids[cur], que pode faltar antes do start)

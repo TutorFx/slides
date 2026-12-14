@@ -53,18 +53,19 @@ export const CANDIDATES: Candidate[] = [
   { id: 'telefone', title: 'Desbloqueio de conta via suporte por telefone', rrf: 0.0301, ce: 0.88, rel: 'relevante' },
 ]
 
-export const RELEVANCE: Record<Relevance, { label: string; cls: string }> = {
-  relevante: { label: 'Relevante', cls: 'tag accent-green' },
-  parcial: { label: 'Parcial', cls: 'tag accent-yellow' },
-  irrelevante: { label: 'Irrelevante', cls: 'tag neutral' },
+/** Rótulo: chave de i18n `rag.rerank.rel.<key>` (traduzida no componente). */
+export const RELEVANCE: Record<Relevance, { key: string; cls: string }> = {
+  relevante: { key: 'relevant', cls: 'tag accent-green' },
+  parcial: { key: 'partial', cls: 'tag accent-yellow' },
+  irrelevante: { key: 'irrelevant', cls: 'tag neutral' },
 }
 
 // ---------------------------------------------------------- pure logic
-const NF: Record<number, Intl.NumberFormat> = {}
-/** pt-BR number with fixed decimals: fmt(0.0325, 4) → "0,0325". */
-export function fmt(v: number, d = 2) {
-  NF[d] ??= new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })
-  return NF[d]!.format(v)
+const NF: Record<string, Intl.NumberFormat> = {}
+/** Number with fixed decimals in `locale`: fmt(0.0325, 4) → "0,0325" (pt-BR) / "0.0325" (en). */
+export function fmt(v: number, d = 2, locale = 'pt-BR') {
+  NF[locale + d] ??= new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d })
+  return NF[locale + d]!.format(v)
 }
 
 /** Reciprocal Rank Fusion of 1-based ranks: rrf(1, 2) ≈ 0,0325. */
@@ -86,7 +87,8 @@ export function rankMoves(before: Candidate[], after: Candidate[]): Record<strin
 
 /** Bar length in [0, 1]: RRF relative to its ceiling, cross-encoder as is. */
 export const barFraction = (c: Candidate, mode: ScoreMode) => (mode === 'ce' ? c.ce : c.rrf / RRF_MAX)
-export const scoreLabel = (c: Candidate, mode: ScoreMode) => (mode === 'ce' ? fmt(c.ce, 2) : fmt(c.rrf, 4))
+export const scoreLabel = (c: Candidate, mode: ScoreMode, locale?: string) =>
+  mode === 'ce' ? fmt(c.ce, 2, locale) : fmt(c.rrf, 4, locale)
 
 /** Everything the slide shows for one state (original RRF order or reranked). */
 export function rerankState(reranked: boolean, list: Candidate[] = CANDIDATES): RerankState {

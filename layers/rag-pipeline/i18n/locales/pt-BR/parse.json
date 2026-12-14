@@ -1,0 +1,26 @@
+{
+  "rag": {
+    "parse": {
+      "run": "Extrair",
+      "runAgain": "Extrair de novo",
+      "view": { "blocks": "Blocos", "json": "JSON", "md": "Markdown" },
+      "removed": "removido",
+      "noiseRemoved": "ruído removido",
+      "type": {
+        "heading": "Título",
+        "paragraph": "Parágrafo",
+        "table": "Tabela",
+        "list": "Lista",
+        "meta": "Metadados"
+      },
+      "meta": {
+        "level": "nível {n}",
+        "chars": "{n} caractere | {n} caracteres",
+        "table": "{rows} linhas × {cols} colunas",
+        "items": "{n} item | {n} itens"
+      },
+      "noise": { "header": "cabeçalho", "footer": "rodapé", "hyphenation": "hifenização" },
+      "kv": { "source": "fonte", "page": "página", "section": "seção" }
+    }
+  }
+}

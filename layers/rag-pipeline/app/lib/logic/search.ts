@@ -207,43 +207,35 @@ export const SUGGESTIONS = [
 ]
 /** Consulta normalizada (palavras unidas por espaço) — usada para casar sugestões e histórias. */
 export const norm = (t: unknown) => words(t).join(' ')
-// {v:…} vetorial · {l:…} léxica · {f:…} fusão — palavras destacadas na cor da coluna
+// histórias feitas à mão por sugestão: id da mensagem (rag.search.insight.story.<id>) por consulta
 const STORIES = new Map<string, string>(
   (
     [
-      [
-        'esqueci minha senha e não consigo entrar',
-        'Só a {v:vetorial} achou “Recuperar acesso à conta”: mesmo sentido, nenhuma palavra em comum.',
-      ],
-      [
-        'erro 504 na api',
-        'A {v:vetorial} vê só o tema “API”; a {l:léxica} acerta o termo exato “504” e a {f:fusão} leva o documento ao topo.',
-      ],
-      [
-        'quero meu dinheiro de volta',
-        'Nenhuma palavra em comum com a base: a {l:léxica} fica vazia; a {v:vetorial} entende a intenção.',
-      ],
-      [
-        'onde está meu pedido',
-        '{v:Vetorial} e {l:léxica} concordam (mesmo termo, mesmo sentido), e a {f:fusão} só confirma.',
-      ],
-      ['OAuth2', 'Sigla exata: a {l:léxica} isola o guia de OAuth2; a {v:vetorial} traz também vizinhos do tema API.'],
+      ['esqueci minha senha e não consigo entrar', 'password'],
+      ['erro 504 na api', 'e504'],
+      ['quero meu dinheiro de volta', 'money'],
+      ['onde está meu pedido', 'order'],
+      ['OAuth2', 'oauth'],
     ] satisfies [string, string][]
-  ).map(([q, t]): [string, string] => [norm(q), t]),
+  ).map(([q, id]): [string, string] => [norm(q), id]),
 )
 
-/** Frase-resumo do resultado (marcação {v|l|f:texto}). Feita à mão para as sugestões, genérica no resto. */
-export function insight(res: SearchResult): string {
+/** Frase-resumo do resultado, como chave de mensagem (sob rag.search.insight.*) + parâmetros.
+ *  O texto traduzido usa a marcação [v:…] [l:…] [f:…] (palavras destacadas na cor da coluna).
+ *  Feita à mão para as sugestões, genérica no resto. */
+export interface InsightMsg {
+  key: string
+  params?: Record<string, string>
+}
+export function insight(res: SearchResult): InsightMsg {
   const story = STORIES.get(norm(res.query))
-  if (story) return story
+  if (story) return { key: `story.${story}` }
   const { vector: V, lexical: L, fused: F } = res
-  if (!words(res.query).length) return 'Digite uma consulta ou escolha uma sugestão.'
-  if (!V.length && !L.length) return 'Nenhum documento casou: nenhum termo em comum e cosseno abaixo de 0,25.'
-  if (!L.length) return 'Nenhum termo em comum: só a {v:vetorial} encontrou documentos, pelo sentido.'
-  if (!V.length) return 'Só a {l:léxica} encontrou: o termo casa, mas o sentido fica abaixo do limiar.'
+  if (!words(res.query).length) return { key: 'empty' }
+  if (!V.length && !L.length) return { key: 'none' }
+  if (!L.length) return { key: 'vectorOnly' }
+  if (!V.length) return { key: 'lexicalOnly' }
   // V e L não vazios aqui, então F também não
-  const top = `“${DOCS[F[0]!.doc]!.short}”`
-  return V[0]!.doc !== L[0]!.doc
-    ? `{v:Vetorial} e {l:léxica} discordam no 1º lugar; a {f:fusão} fica com ${top}.`
-    : `{v:Vetorial} e {l:léxica} concordam no 1º lugar: ${top}.`
+  const top = DOCS[F[0]!.doc]!.short
+  return { key: V[0]!.doc !== L[0]!.doc ? 'disagree' : 'agree', params: { top } }
 }

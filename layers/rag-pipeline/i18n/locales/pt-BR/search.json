@@ -1,0 +1,33 @@
+{
+  "rag": {
+    "search": {
+      "placeholder": "Digite uma consulta…",
+      "queryLabel": "Consulta",
+      "col": { "v": "Vetorial", "f": "Fusão RRF", "l": "Léxica · BM25" },
+      "sub": { "v": "cosseno · limiar {min}", "terms": "termos: ", "noTerms": "nenhum" },
+      "note": {
+        "vNone": "sem match · cosseno ≤ {min} em todos",
+        "lNone": "sem match · nenhum termo em comum",
+        "fNone": "nenhum resultado",
+        "rest": "sem match nos outros {n}"
+      },
+      "miss": { "v": "sem match vetorial", "l": "sem match léxico" },
+      "cap": "embedding simulado por conceitos · BM25 real · {n} documentos",
+      "insight": {
+        "story": {
+          "password": "Só a [v:vetorial] achou “Recuperar acesso à conta”: mesmo sentido, nenhuma palavra em comum.",
+          "e504": "A [v:vetorial] vê só o tema “API”; a [l:léxica] acerta o termo exato “504” e a [f:fusão] leva o documento ao topo.",
+          "money": "Nenhuma palavra em comum com a base: a [l:léxica] fica vazia; a [v:vetorial] entende a intenção.",
+          "order": "[v:Vetorial] e [l:léxica] concordam (mesmo termo, mesmo sentido), e a [f:fusão] só confirma.",
+          "oauth": "Sigla exata: a [l:léxica] isola o guia de OAuth2; a [v:vetorial] traz também vizinhos do tema API."
+        },
+        "empty": "Digite uma consulta ou escolha uma sugestão.",
+        "none": "Nenhum documento casou: nenhum termo em comum e cosseno abaixo de {min}.",
+        "vectorOnly": "Nenhum termo em comum: só a [v:vetorial] encontrou documentos, pelo sentido.",
+        "lexicalOnly": "Só a [l:léxica] encontrou: o termo casa, mas o sentido fica abaixo do limiar.",
+        "disagree": "[v:Vetorial] e [l:léxica] discordam no 1º lugar; a [f:fusão] fica com “{top}”.",
+        "agree": "[v:Vetorial] e [l:léxica] concordam no 1º lugar: “{top}”."
+      }
+    }
+  }
+}

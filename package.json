@@ -12,9 +12,11 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "i18n": "node scripts/i18n-check.ts",
     "qa": "node scripts/qa-deck.ts rag-pipeline"
   },
   "dependencies": {
+    "@nuxtjs/i18n": "^10.8.0",
     "@tresjs/core": "^5.12.0",
     "@tresjs/nuxt": "^5.10.0",
     "nuxt": "^4.7.1",

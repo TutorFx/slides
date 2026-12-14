@@ -4,25 +4,25 @@
       <div class="rr-main">
         <div class="rr-top">
           <div class="rr-query"><span class="ms">search</span><span class="rr-qtext">{{ QUERY }}</span></div>
-          <button class="btn btn-run" type="button" @click="toggle">
+          <button class="btn btn-run" type="button" :data-state="view.mode" @click="toggle">
             <span class="ms">{{ view.mode === 'ce' ? 'undo' : 'swap_vert' }}</span>
-            <span>{{ view.mode === 'ce' ? 'Ordem original' : 'Aplicar rerank' }}</span>
+            <span>{{ view.mode === 'ce' ? t('rag.rerank.btn.original') : t('rag.rerank.btn.apply') }}</span>
           </button>
         </div>
 
         <div class="rr-metrics">
           <div class="rr-metric good">
-            <span class="rr-mlabel">Precisão@3</span>
+            <span class="rr-mlabel">{{ t('rag.rerank.metric.precision') }}</span>
             <span class="rr-mfrom">{{ base.precision }}%<span class="ms">arrow_forward</span></span>
             <span class="rr-mval"><span>{{ counters.prec.text }}</span></span>
           </div>
           <div class="rr-metric good">
-            <span class="rr-mlabel">relevantes no top-3</span>
+            <span class="rr-mlabel">{{ t('rag.rerank.metric.relevant') }}</span>
             <span class="rr-mfrom">{{ base.relevant }}<span class="ms">arrow_forward</span></span>
             <span class="rr-mval"><span>{{ counters.rel.text }}</span></span>
           </div>
           <div class="rr-metric cost">
-            <span class="rr-mlabel">latência</span>
+            <span class="rr-mlabel">{{ t('rag.rerank.metric.latency') }}</span>
             <span class="rr-mval">+<span>{{ counters.lat.text }}</span></span>
           </div>
         </div>
@@ -30,10 +30,10 @@
         <div class="rr-headrow">
           <span />
           <div class="rr-cols">
-            <span><span ref="listHeadEl" class="rr-h">{{ texts.listHead }}</span></span>
+            <span><span ref="listHeadEl" class="rr-h">{{ t(texts.listHead) }}</span></span>
             <span />
-            <span class="rr-h">relevância</span>
-            <span><span ref="scoreHeadEl" class="rr-h">{{ texts.scoreHead }}</span></span>
+            <span class="rr-h">{{ t('rag.rerank.head.relevance') }}</span>
+            <span><span ref="scoreHeadEl" class="rr-h">{{ t(texts.scoreHead) }}</span></span>
           </div>
         </div>
 
@@ -47,7 +47,7 @@
           >
             {{ i + 1 }}
           </div>
-          <div class="rr-cut"><span class="ms">arrow_upward</span>contexto enviado ao LLM · top-{{ CONTEXT_K }}</div>
+          <div class="rr-cut"><span class="ms">arrow_upward</span>{{ t('rag.rerank.cut', { k: CONTEXT_K }) }}</div>
           <div
             v-for="c in CANDIDATES"
             :key="c.id"
@@ -61,9 +61,9 @@
               <span class="ms">{{ view.moves[c.id]! < 0 ? 'arrow_downward' : 'arrow_upward' }}</span>
               <span>{{ view.moves[c.id] ? String(Math.abs(view.moves[c.id]!)) : '' }}</span>
             </div>
-            <span :class="RELEVANCE[c.rel].cls">{{ RELEVANCE[c.rel].label }}</span>
+            <span :class="RELEVANCE[c.rel].cls">{{ t(`rag.rerank.rel.${RELEVANCE[c.rel].key}`) }}</span>
             <div class="rr-score">
-              <span :ref="(el) => setNum(c.id, el)" class="rr-num">{{ texts.num[c.id] }}</span>
+              <span :ref="(el) => setNum(c.id, el)" class="rr-num">{{ scoreLabel(c, texts.num[c.id]!, locale) }}</span>
               <div class="rr-track">
                 <div class="rr-fill" :style="{ '--d': bars[c.id]!.d, width: bars[c.id]!.w }" />
               </div>
@@ -72,17 +72,17 @@
         </div>
 
         <div class="rr-caption">
-          Valores ilustrativos. O RRF quase empata os candidatos; o cross-encoder separa o relevante do ruído.
+          {{ t('rag.rerank.caption') }}
         </div>
       </div>
 
       <div class="rr-side">
         <div class="rr-enc rr-bi">
           <div class="rr-enc-head">
-            <span class="rr-enc-name">Bi-encoder</span><span class="rr-enc-role">busca · rápido</span>
+            <span class="rr-enc-name">Bi-encoder</span><span class="rr-enc-role">{{ t('rag.rerank.bi.role') }}</span>
           </div>
           <div class="rr-bi-grid">
-            <div class="rr-box q">pergunta</div>
+            <div class="rr-box q">{{ t('rag.rerank.question') }}</div>
             <svg class="rr-arrow" width="34" height="14" viewBox="0 0 34 14"><path d="M2 7H31M26 2L31 7L26 12" /></svg>
             <div class="rr-vec"><i v-for="(t, k) in VEC_Q" :key="k" :style="{ background: `var(${t})` }" /></div>
             <svg class="rr-arrow rr-join" width="44" height="116" viewBox="0 0 44 116">
@@ -90,37 +90,38 @@
               <path d="M2 92C24 92 18 58 40 58" />
               <path d="M34 52L40 58L34 64" />
             </svg>
-            <div class="rr-cos">cosseno</div>
-            <div class="rr-box d">documento</div>
+            <div class="rr-cos">{{ t('rag.rerank.bi.cosine') }}</div>
+            <div class="rr-box d">{{ t('rag.rerank.document') }}</div>
             <svg class="rr-arrow" width="34" height="14" viewBox="0 0 34 14"><path d="M2 7H31M26 2L31 7L26 12" /></svg>
             <div class="rr-vec"><i v-for="(t, k) in VEC_D" :key="k" :style="{ background: `var(${t})` }" /></div>
           </div>
           <div class="rr-enc-note">
-            Cada texto vira um vetor, separadamente. Os vetores dos docs já estão no índice.
+            {{ t('rag.rerank.bi.note') }}
           </div>
         </div>
 
         <div class="rr-enc rr-cross">
           <div class="rr-enc-head">
-            <span class="rr-enc-name">Cross-encoder</span><span class="rr-enc-role">rerank · preciso</span>
+            <span class="rr-enc-name">Cross-encoder</span
+            ><span class="rr-enc-role">{{ t('rag.rerank.cross.role') }}</span>
           </div>
           <div class="rr-flow">
             <div class="rr-tokens">
-              <span class="rr-tok sp">[CLS]</span><span class="rr-tok q">pergunta</span
-              ><span class="rr-tok sp">[SEP]</span><span class="rr-tok d">documento</span
+              <span class="rr-tok sp">[CLS]</span><span class="rr-tok q">{{ t('rag.rerank.question') }}</span
+              ><span class="rr-tok sp">[SEP]</span><span class="rr-tok d">{{ t('rag.rerank.document') }}</span
               ><span class="rr-tok sp">[SEP]</span>
             </div>
             <svg class="rr-arrow rr-a1" width="14" height="26" viewBox="0 0 14 26">
               <path d="M7 2V23M2 18L7 23L12 18" />
             </svg>
-            <div class="rr-tf"><b>transformer</b><span>atenção sobre o par inteiro</span></div>
+            <div class="rr-tf"><b>transformer</b><span>{{ t('rag.rerank.cross.attention') }}</span></div>
             <svg class="rr-arrow rr-a2" width="14" height="26" viewBox="0 0 14 26">
               <path d="M7 2V23M2 18L7 23L12 18" />
             </svg>
-            <div class="rr-out">score de relevância (0 a 1)</div>
+            <div class="rr-out">{{ t('rag.rerank.cross.out') }}</div>
           </div>
           <div class="rr-enc-note">
-            Lê pergunta e documento juntos: mais preciso, mas 1 passada por par, então só no top-k.
+            {{ t('rag.rerank.cross.note') }}
           </div>
         </div>
       </div>
@@ -131,7 +132,7 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
 import type { DemoCtx, DemoExposed } from '#layers/core/types/deck'
-import type { RerankState } from '../../lib/logic/rerank'
+import type { RerankState, ScoreMode } from '../../lib/logic/rerank'
 import {
   QUERY,
   CONTEXT_K,
@@ -144,6 +145,7 @@ import {
 } from '../../lib/logic/rerank'
 
 const props = defineProps<{ ctx: DemoCtx }>()
+const { t, locale } = useI18n()
 
 type CounterKey = 'prec' | 'rel' | 'lat'
 type ElRef = Element | ComponentPublicInstance | null
@@ -169,10 +171,15 @@ const nt = ref(false)
 const bars = reactive<Record<string, { w: string; d: string }>>(
   Object.fromEntries(CANDIDATES.map((c) => [c.id, { w: pct(barFraction(c, 'rrf')), d: '0ms' }])),
 )
+// cabeçalhos guardam a chave de i18n; números guardam o modo (o texto sai de scoreLabel no idioma atual)
+const HEAD = {
+  list: { rrf: 'rag.rerank.head.listRrf', ce: 'rag.rerank.head.listCe' },
+  score: { rrf: 'rag.rerank.head.scoreRrf', ce: 'rag.rerank.head.scoreCe' },
+} as const
 const texts = reactive({
-  listHead: 'top-6 da busca híbrida',
-  scoreHead: 'score RRF',
-  num: Object.fromEntries(CANDIDATES.map((c) => [c.id, scoreLabel(c, 'rrf')])),
+  listHead: HEAD.list.rrf as string,
+  scoreHead: HEAD.score.rrf as string,
+  num: Object.fromEntries(CANDIDATES.map((c) => [c.id, 'rrf' as ScoreMode])),
 })
 const counters = reactive<Record<CounterKey, { text: string; v: number }>>({
   prec: { text: base.precision + '%', v: base.precision },
@@ -243,8 +250,8 @@ function countTo(
   const from = parseFloat(String(c.v ?? c.text)) || 0
   const t0 = performance.now()
   cancelAnimationFrame(rafs[key] ?? 0)
-  const step = (t: number) => {
-    const k = Math.min(1, (t - t0) / duration),
+  const step = (now: number) => {
+    const k = Math.min(1, (now - t0) / duration),
       e = 1 - Math.pow(1 - k, 3)
     c.text = (from + (to - from) * e).toFixed(0) + suffix
     if (k < 1) rafs[key] = requestAnimationFrame(step)
@@ -299,10 +306,10 @@ function render(animate: boolean) {
     swapText(
       numEls.get(c.id),
       () => texts.num[c.id],
-      (t) => {
-        texts.num[c.id] = t
+      (m) => {
+        texts.num[c.id] = m as ScoreMode
       },
-      scoreLabel(c, st.mode),
+      st.mode,
       anim,
     )
     bars[c.id]!.d = '0ms'
@@ -311,19 +318,19 @@ function render(animate: boolean) {
   swapText(
     listHeadEl.value,
     () => texts.listHead,
-    (t) => {
-      texts.listHead = t
+    (key) => {
+      texts.listHead = key
     },
-    reranked ? 'reordenados pelo cross-encoder' : 'top-6 da busca híbrida',
+    HEAD.list[st.mode],
     anim,
   )
   swapText(
     scoreHeadEl.value,
     () => texts.scoreHead,
-    (t) => {
-      texts.scoreHead = t
+    (key) => {
+      texts.scoreHead = key
     },
-    reranked ? 'score cross-encoder' : 'score RRF',
+    HEAD.score[st.mode],
     anim,
   )
 

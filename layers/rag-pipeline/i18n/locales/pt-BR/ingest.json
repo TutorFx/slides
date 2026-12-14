@@ -1,0 +1,36 @@
+{
+  "rag": {
+    "ingest": {
+      "mode": {
+        "fixed": "Tamanho fixo",
+        "sentence": "Por sentença",
+        "section": "Por seção"
+      },
+      "desc": {
+        "fixed": "Janelas de {s} palavras; cada uma repete {o} da anterior. Frases e seções são ignoradas.",
+        "fixedNoOv": "Janelas de {s} palavras, sem overlap. Frases e seções são ignoradas.",
+        "sentence": "Frases inteiras, até {s} palavras por chunk. O overlap só repete frases finais que cabem em {o}.",
+        "sentenceNoOv": "Frases inteiras, até {s} palavras por chunk. Sem overlap.",
+        "section": "Corta nos títulos primeiro. Seção com mais de {s} palavras é dividida por frase."
+      },
+      "size": "Tamanho",
+      "sizeAria": "Tamanho do chunk, em palavras",
+      "overlap": "Overlap",
+      "overlapAria": "Overlap, em palavras",
+      "words": "palavras",
+      "stat": {
+        "count": "Chunks",
+        "avg": "Tamanho médio",
+        "red": "Redundância por overlap",
+        "cut": "Frases cortadas",
+        "cutOf": "de {n}"
+      },
+      "legend": {
+        "chunk": "chunk",
+        "overlap": "overlap",
+        "cut": "corte",
+        "broken": "frase partida"
+      }
+    }
+  }
+}

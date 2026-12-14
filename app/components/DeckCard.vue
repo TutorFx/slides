@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink :to="`/${slug}`" class="dc" :aria-label="`${deck.title} — ${dateLabel}, ${deck.slides} slides`">
+  <NuxtLink :to="`/${slug}`" class="dc" :aria-label="`${deck.title} — ${dateLabel}, ${slidesLabel}`">
     <div class="dc-cover">
       <img v-if="deck.cover && !broken" :src="coverSrc" alt="" loading="lazy" decoding="async" @error="broken = true" />
       <!-- capa ausente: bloco tonal com a palette-bar -->
@@ -15,9 +15,9 @@
       <p class="dc-meta">
         <time :datetime="deck.date">{{ dateLabel }}</time>
         <span aria-hidden="true">·</span>
-        <span>{{ deck.slides }} slides</span>
+        <span>{{ slidesLabel }}</span>
       </p>
-      <ul v-if="deck.tags?.length" class="dc-tags" aria-label="Tags">
+      <ul v-if="deck.tags?.length" class="dc-tags" :aria-label="t('hub.tags')">
         <li v-for="t in deck.tags" :key="t">{{ t }}</li>
       </ul>
     </div>
@@ -29,17 +29,19 @@ import type { DeckMeta } from '#layers/core/types/deck'
 
 const props = defineProps<{ slug: string; deck: DeckMeta }>()
 
+const { t, locale } = useI18n()
 const broken = ref(false)
+const slidesLabel = computed(() => t('hub.slides', { n: props.deck.slides ?? 0 }, props.deck.slides ?? 0))
 // respeita app.baseURL (site publicado num subcaminho)
 const coverSrc = computed(() => useRuntimeConfig().app.baseURL.replace(/\/$/, '') + props.deck.cover)
 
 // 'AAAA-MM-DD' interpretado como data local (evita voltar um dia por fuso)
-const fmt = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })
+const fmt = computed(() => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', year: 'numeric' }))
 const dateLabel = computed(() => {
   const [y, m, d] = String(props.deck.date || '')
     .split('-')
     .map(Number)
-  return y ? fmt.format(new Date(y, (m || 1) - 1, d || 1)) : ''
+  return y ? fmt.value.format(new Date(y, (m || 1) - 1, d || 1)) : ''
 })
 </script>
 

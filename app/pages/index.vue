@@ -4,14 +4,17 @@
       <span class="palette-bar" aria-hidden="true"><i /><i /><i /><i /></span>
       <div class="dir-head-row">
         <div>
-          <h1 class="dir-title">Apresentações</h1>
+          <h1 class="dir-title">{{ t('hub.title') }}</h1>
           <p class="dir-count" aria-live="polite">{{ countLabel }}</p>
         </div>
-        <label v-if="all.length > 1" class="dir-search">
-          <span class="ms" aria-hidden="true">search</span>
-          <span class="sr-only">Buscar apresentações</span>
-          <input v-model="q" type="search" placeholder="Buscar" autocomplete="off" />
-        </label>
+        <div class="dir-tools">
+          <label v-if="all.length > 1" class="dir-search">
+            <span class="ms" aria-hidden="true">search</span>
+            <span class="sr-only">{{ t('hub.searchLabel') }}</span>
+            <input v-model="q" type="search" :placeholder="t('hub.search')" autocomplete="off" />
+          </label>
+          <LocaleSwitch />
+        </div>
       </div>
     </header>
 
@@ -22,7 +25,7 @@
         </li>
       </ul>
       <p v-else class="dir-empty">
-        {{ all.length ? `Nada encontrado para “${q}”.` : 'Nenhuma apresentação ainda.' }}
+        {{ all.length ? t('hub.noMatch', { q }) : t('hub.empty') }}
       </p>
     </main>
   </div>
@@ -32,15 +35,24 @@
 // Diretório de apresentações: lista os decks registrados pelas layers (app.config → decks).
 import DeckCard from '../components/DeckCard.vue'
 
-useHead({ title: 'Apresentações' })
+const { t } = useI18n()
+const { tx } = useDeckText()
+useHead({ title: () => t('hub.title') })
 
 const decks = useAppConfig().decks || {}
 const q = ref('')
 
-// ordena por data, mais recente primeiro
+// ordena por data, mais recente primeiro; título/descrição/tags podem ser chaves de i18n (tx)
 const all = computed(() =>
   Object.entries(decks)
-    .map(([slug, d]) => ({ slug, ...d }))
+    .map(([slug, d]) => ({
+      slug,
+      ...d,
+      title: tx(d.title),
+      description: tx(d.description),
+      cover: tx(d.cover), // pode ser chave: uma capa por idioma (scripts/covers.ts gera cover.<código>.webp)
+      tags: d.tags?.map((tag) => tx(tag)),
+    }))
     .toSorted((a, b) => String(b.date || '').localeCompare(String(a.date || ''))),
 )
 
@@ -58,8 +70,8 @@ const list = computed(() => {
 
 const countLabel = computed(() => {
   const n = all.value.length
-  const base = n === 1 ? '1 apresentação' : `${n} apresentações`
-  return q.value.trim() && list.value.length !== n ? `${list.value.length} de ${base}` : base
+  const base = t('hub.count', { n }, n)
+  return q.value.trim() && list.value.length !== n ? t('hub.countOf', { m: list.value.length, base }) : base
 })
 </script>
 
@@ -108,6 +120,12 @@ const countLabel = computed(() => {
   color: var(--faint);
 }
 
+.dir-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 .dir-search {
   display: flex;
   align-items: center;
@@ -175,8 +193,12 @@ const countLabel = computed(() => {
   .dir-title {
     font-size: 36px;
   }
+  .dir-tools,
   .dir-search {
     width: 100%;
+  }
+  .dir-search {
+    flex: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {

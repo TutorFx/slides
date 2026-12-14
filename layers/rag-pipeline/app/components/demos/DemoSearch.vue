@@ -7,10 +7,10 @@
           v-model="query"
           class="field"
           type="text"
-          placeholder="Digite uma consulta…"
+          :placeholder="t('rag.search.placeholder')"
           spellcheck="false"
           autocomplete="off"
-          aria-label="Consulta"
+          :aria-label="t('rag.search.queryLabel')"
           @keydown="onKey"
         />
       </div>
@@ -64,7 +64,7 @@
         :style="c.key === 'f' && live ? { height: fHeight } : null"
       >
         <header class="rhead">
-          <div class="rname"><span class="dot" />{{ c.name }}</div>
+          <div class="rname"><span class="dot" />{{ t(`rag.search.col.${c.key}`) }}</div>
           <div :class="c.key === 'f' ? 'rsub mono' : 'rsub'">
             <template v-for="(p, i) in subs[c.key]" :key="i"
               ><span v-if="p.span" :class="p.cls">{{ p.t }}</span><template v-else>{{ p.t }}</template></template
@@ -103,7 +103,7 @@
                     />
                   </div>
                 </div>
-                <span class="val">{{ c.key === 'f' ? NF4.format(e.score) : NF2.format(e.score) }}</span>
+                <span class="val">{{ c.key === 'f' ? nf4.format(e.score) : nf2.format(e.score) }}</span>
               </div>
             </div>
           </div>
@@ -140,7 +140,7 @@
         >
       </div>
     </div>
-    <div class="cap">embedding simulado por conceitos · BM25 real · 8 documentos</div>
+    <div class="cap">{{ t('rag.search.cap', { n: DOCS.length }) }}</div>
   </div>
 </template>
 
@@ -154,6 +154,7 @@ import { DOCS, SUGGESTIONS, K_RRF, COS_MIN, search, insight, words, norm } from 
 
 const props = defineProps<{ ctx: DemoCtx }>()
 const ctx = props.ctx
+const { t, locale } = useI18n()
 const rm = !!ctx.reducedMotion
 
 /** colunas: vetorial · fusão · léxica */
@@ -199,17 +200,18 @@ const DEFAULT_Q = 'erro 504 na api'
 const BOARD_W = 1680,
   BOARD_H = 452
 // colunas (px do board): vetorial 0–430 · fusão 610–1070 · léxica 1250–1680
-const COLS: { key: ColKey; name: string; accent: string }[] = [
-  { key: 'v', name: 'Vetorial', accent: 'blue' },
-  { key: 'f', name: 'Fusão RRF', accent: 'green' },
-  { key: 'l', name: 'Léxica · BM25', accent: 'red' },
-]
+const COLS: { key: ColKey; accent: string }[] = [
+  { key: 'v', accent: 'blue' },
+  { key: 'f', accent: 'green' },
+  { key: 'l', accent: 'red' },
+] // nomes em rag.search.col.<key>
 const LINK_X: Record<'v' | 'l', [number, number]> = { v: [444, 596], l: [1236, 1084] } // [lado da lista de entrada, lado da fusão]
 const EASE = 'cubic-bezier(.2, 0, 0, 1)'
 const EASE_EMPH = 'cubic-bezier(.05, .7, .1, 1)'
-const fmt = (d: number) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })
-const NF2 = fmt(2),
-  NF4 = fmt(4)
+const fmt = (d: number) =>
+  computed(() => new Intl.NumberFormat(locale.value, { minimumFractionDigits: d, maximumFractionDigits: d }))
+const nf2 = fmt(2),
+  nf4 = fmt(4)
 const pct = (x: number) => `${(Math.max(0, Math.min(1, x)) * 100).toFixed(2)}%`
 
 /* ---- estado */
@@ -250,11 +252,11 @@ function noteText(key: ColKey, total: number) {
   if (!words(r.query).length || total >= TOP) return ''
   if (!total)
     return key === 'v'
-      ? `sem match · cosseno ≤ ${NF2.format(COS_MIN)} em todos`
+      ? t('rag.search.note.vNone', { min: nf2.value.format(COS_MIN) })
       : key === 'l'
-        ? 'sem match · nenhum termo em comum'
-        : 'nenhum resultado'
-  return `sem match nos outros ${DOCS.length - total}`
+        ? t('rag.search.note.lNone')
+        : t('rag.search.note.fNone')
+  return t('rag.search.note.rest', { n: DOCS.length - total })
 }
 const notes = computed(() => ({
   v: noteText('v', res.value.vector.length),
@@ -267,15 +269,15 @@ const fHeight = computed(() => {
   return `${18 + 70 + Math.max(3, rows) * 70 + 16}px`
 })
 const subs = computed((): Record<ColKey, SubSeg[]> => {
-  const t = res.value.terms
+  const qt = res.value.terms
   return {
-    v: [{ t: `cosseno · limiar ${NF2.format(COS_MIN)}` }],
+    v: [{ t: t('rag.search.sub.v', { min: nf2.value.format(COS_MIN) }) }],
     f: [{ t: `Σ 1/(${K_RRF} + rank)` }],
     l: [
-      { t: 'termos: ' },
-      ...(t.length
-        ? t.flatMap((x, i) => [...(i ? [{ t: ' · ' }] : []), { span: true, cls: x.hit ? 'hit' : '', t: x.t }])
-        : [{ t: 'nenhum' }]),
+      { t: t('rag.search.sub.terms') },
+      ...(qt.length
+        ? qt.flatMap((x, i) => [...(i ? [{ t: ' · ' }] : []), { span: true, cls: x.hit ? 'hit' : '', t: x.t }])
+        : [{ t: t('rag.search.sub.noTerms') }]),
     ],
   }
 })
@@ -292,20 +294,24 @@ function fStyle(e: RankedDoc & Partial<Pick<FusedDoc, 'vPart' | 'lPart'>>) {
     },
   }
 }
-// {v:…} {l:…} {f:…} → segmentos destacados na cor da coluna
+// [v:…] [l:…] [f:…] → segmentos destacados na cor da coluna
 const richText = (markup: string) =>
   markup
-    .split(/(\{[vlf]:[^}]*\})/g)
+    .split(/(\[[vlf]:[^\]]*\])/g)
     .filter(Boolean)
     .map((p): RichSeg => {
-      const m = /^\{([vlf]):([^}]*)\}$/.exec(p)
+      const m = /^\[([vlf]):([^\]]*)\]$/.exec(p)
       return m ? { k: m[1]!, t: m[2]! } : { t: p }
     })
+const insightText = (r: SearchResult) => {
+  const m = insight(r)
+  return t(`rag.search.insight.${m.key}`, { min: nf2.value.format(COS_MIN), ...m.params })
+}
 const iv = computed((): Insight => {
   const r = res.value,
     doc = hover.value
   const e = doc != null ? r.fused.find((x) => x.doc === doc) : null
-  if (!e) return { icon: 'lightbulb', segs: richText(insight(r)) }
+  if (!e) return { icon: 'lightbulb', segs: richText(insightText(r)) }
   const parts: RichSeg[] = []
   if (e.vRank) parts.push({ k: 'v', t: `1/(${r.k}+${e.vRank})` })
   if (e.lRank) parts.push({ k: 'l', t: `1/(${r.k}+${e.lRank})` })
@@ -313,8 +319,8 @@ const iv = computed((): Insight => {
     icon: 'functions',
     title: DOCS[e.doc]!.title,
     parts,
-    score: NF4.format(e.score),
-    miss: !e.vRank ? 'sem match vetorial' : !e.lRank ? 'sem match léxico' : null,
+    score: nf4.value.format(e.score),
+    miss: !e.vRank ? t('rag.search.miss.v') : !e.lRank ? t('rag.search.miss.l') : null,
   }
 })
 

@@ -1,0 +1,36 @@
+{
+  "rag": {
+    "ingest": {
+      "mode": {
+        "fixed": "Fixed size",
+        "sentence": "By sentence",
+        "section": "By section"
+      },
+      "desc": {
+        "fixed": "Windows of {s} words; each repeats {o} from the previous one. Sentences and sections are ignored.",
+        "fixedNoOv": "Windows of {s} words, no overlap. Sentences and sections are ignored.",
+        "sentence": "Whole sentences, up to {s} words per chunk. Overlap only repeats trailing sentences that fit in {o}.",
+        "sentenceNoOv": "Whole sentences, up to {s} words per chunk. No overlap.",
+        "section": "Cuts at headings first. Sections over {s} words are split by sentence."
+      },
+      "size": "Size",
+      "sizeAria": "Chunk size, in words",
+      "overlap": "Overlap",
+      "overlapAria": "Overlap, in words",
+      "words": "words",
+      "stat": {
+        "count": "Chunks",
+        "avg": "Average size",
+        "red": "Overlap redundancy",
+        "cut": "Sentences cut",
+        "cutOf": "of {n}"
+      },
+      "legend": {
+        "chunk": "chunk",
+        "overlap": "overlap",
+        "cut": "cut",
+        "broken": "split sentence"
+      }
+    }
+  }
+}

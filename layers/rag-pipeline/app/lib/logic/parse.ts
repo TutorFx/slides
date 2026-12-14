@@ -384,45 +384,54 @@ export const toMarkdown = (r: ParseResult) =>
     .join('\n') + '\n'
 
 /* ------------------------------------------------------ display helpers */
-const fmt = new Intl.NumberFormat('pt-BR')
+/** Texto de UI como chave de i18n (rag.parse.*) + parâmetros; o componente traduz com t(). n = contagem (plural). */
+export interface UiText {
+  key: string
+  params?: Record<string, number | string>
+  n?: number
+}
 /** meta() em sintaxe de método (parâmetro bivariante): cada entrada recebe o bloco do próprio tipo, e
- *  TYPES[b.type].meta(b) continua chamável com um Block qualquer. */
+ *  TYPES[b.type].meta(b) continua chamável com um Block qualquer. label = chave de i18n. */
 export interface TypeInfo {
   label: string
   icon: string
   cls: string
-  meta(b: Block): string
+  meta(b: Block): UiText
 }
 export const TYPES: Record<BlockType, TypeInfo> = {
   heading: {
-    label: 'Título',
+    label: 'rag.parse.type.heading',
     icon: 'title',
     cls: 'ty-title accent-blue',
-    meta: (b: HeadingBlock) => `nível ${b.level}`,
+    meta: (b: HeadingBlock) => ({ key: 'rag.parse.meta.level', params: { n: b.level } }),
   },
   paragraph: {
-    label: 'Parágrafo',
+    label: 'rag.parse.type.paragraph',
     icon: 'notes',
     cls: 'ty-para',
-    meta: (b: ParagraphBlock) => `${fmt.format(b.text.length)} caracteres`,
+    meta: (b: ParagraphBlock) => ({ key: 'rag.parse.meta.chars', params: { n: b.text.length }, n: b.text.length }),
   },
   table: {
-    label: 'Tabela',
+    label: 'rag.parse.type.table',
     icon: 'table',
     cls: 'ty-table accent-yellow',
-    meta: (b: TableBlock) => `${b.rows.length} linhas × ${b.header.length} colunas`,
+    meta: (b: TableBlock) => ({
+      key: 'rag.parse.meta.table',
+      params: { rows: b.rows.length, cols: b.header.length },
+    }),
   },
   list: {
-    label: 'Lista',
+    label: 'rag.parse.type.list',
     icon: 'format_list_bulleted',
     cls: 'ty-list accent-green',
-    meta: (b: ListBlock) => `${b.items.length} itens`,
+    meta: (b: ListBlock) => ({ key: 'rag.parse.meta.items', params: { n: b.items.length }, n: b.items.length }),
   },
 }
+/** rótulo (chave de i18n) de cada tipo de ruído removido */
 export const NOISE_LABEL: Record<NoiseType, string> = {
-  header: 'cabeçalho',
-  footer: 'rodapé',
-  hyphenation: 'hifenização',
+  header: 'rag.parse.noise.header',
+  footer: 'rag.parse.noise.footer',
+  hyphenation: 'rag.parse.noise.hyphenation',
 }
 export const NOISE_KEY: Record<NoiseType, string> = { header: 'header', footer: 'footer', hyphenation: 'hyph' }
 export const isNumCol = (rows: string[][], j: number) => rows.every((r) => /^\d+([.,]\d+)?\s?%?$/.test(r[j] ?? ''))

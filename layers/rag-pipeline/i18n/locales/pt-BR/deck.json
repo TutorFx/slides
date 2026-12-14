@@ -1,0 +1,189 @@
+{
+  "rag": {
+    "stage": {
+      "parse": "Parse",
+      "ingest": "Ingestão",
+      "index": "Indexação",
+      "searchShort": "Busca",
+      "hybrid": "Busca híbrida",
+      "rerank": "Rerank",
+      "tests": "Testes",
+      "vecLex": "Busca vetorial + léxica",
+      "testsMetrics": "Testes e métricas"
+    },
+    "flow": {
+      "parse": "estrutura",
+      "ingest": "chunks",
+      "index": "vetor + tokens",
+      "search": "vetorial + léxica",
+      "rerank": "cross-encoder",
+      "tests": "métricas · CI"
+    },
+    "part1": "Preparação<br>dos dados",
+    "part2": "Recuperação<br>do contexto",
+    "part3": "Qualidade<br>mensurável",
+    "slides": {
+      "title": {
+        "kicker": "RAG · Retrieval-Augmented Generation",
+        "title": "Do documento<br>à resposta certa",
+        "lede": "Como funciona um pipeline de RAG e como testar cada etapa."
+      },
+      "agenda": {
+        "kicker": "Agenda",
+        "title": "Três partes, seis etapas"
+      },
+      "div1": {
+        "sub": "Lixo entra, lixo sai: a qualidade da resposta começa muito antes da pergunta."
+      },
+      "parse": {
+        "eyebrow": "01 · Parse",
+        "title": "Extrair texto<br>e estrutura",
+        "lede": "O parser converte cada arquivo em blocos tipados, já limpos e com metadados.",
+        "p1k": "Formatos variados",
+        "p1v": "PDF, DOCX, HTML, planilhas e imagens com OCR.",
+        "p2k": "Layout vira semântica",
+        "p2v": "Títulos, parágrafos, listas e tabelas identificados.",
+        "p3k": "Metadados e limpeza",
+        "p3v": "Fonte, página e seção; cabeçalhos e rodapés fora."
+      },
+      "ingest": {
+        "eyebrow": "02 · Ingestão",
+        "title": "Limpar, fatiar<br>e enriquecer",
+        "lede": "Os blocos viram chunks: grandes para ter contexto, pequenos para a busca ser precisa.",
+        "p1k": "Chunking",
+        "p1v": "Tamanho fixo, por sentença ou por seção.",
+        "p2k": "Overlap",
+        "p2v": "Repete as bordas para não perder contexto entre cortes.",
+        "p3k": "Deduplicação e versão",
+        "p3v": "Hash de conteúdo e reprocessamento incremental."
+      },
+      "index": {
+        "eyebrow": "03 · Indexação",
+        "title": "Um chunk,<br>dois índices",
+        "lede": "Um índice captura o significado; o outro, os termos exatos.",
+        "p1k": "Denso",
+        "p1v": "Tokenizer de subpalavras → embedding → índice vetorial (HNSW).",
+        "p2k": "Esparso",
+        "p2v": "Normalização, stopwords e stemming → índice invertido (BM25).",
+        "p3k": "Por que os dois",
+        "p3v": "O denso pega sinônimos e paráfrases; o esparso, códigos, siglas e nomes."
+      },
+      "div2": {
+        "sub": "Primeiro achar candidatos com alto recall; depois ordená-los com precisão."
+      },
+      "search": {
+        "eyebrow": "04 · Busca híbrida",
+        "title": "Vetorial<br>+ léxica",
+        "lede": "Uma busca acha o que a outra deixa passar, e a fusão junta os rankings sem precisar calibrar as notas.",
+        "p1k": "Vetorial",
+        "p1v": "Similaridade de cosseno no espaço de embeddings.",
+        "p2k": "Léxica",
+        "p2v": "BM25 premia termos exatos e raros: “504”, “OAuth2”.",
+        "p3k": "Fusão RRF",
+        "p3v": "<code>score = Σ 1 / (k + rank)</code>, com k = 60."
+      },
+      "rerank": {
+        "eyebrow": "05 · Rerank",
+        "title": "Um juiz mais<br>preciso para o topo",
+        "lede": "Um cross-encoder lê pergunta e documento juntos e reordena só os melhores candidatos.",
+        "p1k": "Cross-encoder",
+        "p1v": "Atenção conjunta entre pergunta e documento.",
+        "p2k": "Funil",
+        "p2v": "Top-50 barato na busca, top-5 preciso para o LLM.",
+        "p3k": "Custo",
+        "p3v": "Latência por par: limite o k e processe em lote."
+      },
+      "div3": {
+        "sub": "Sem medir, cada ajuste de chunk, modelo ou prompt é um palpite.",
+        "s1": "Golden set",
+        "s2": "Métricas",
+        "s3": "Gate no CI"
+      },
+      "tests": {
+        "eyebrow": "06 · Testes",
+        "title": "Medir<br>para melhorar",
+        "lede": "Um golden set e métricas automáticas mostram se cada ajuste ajudou ou atrapalhou.",
+        "p1k": "Recuperação",
+        "p1v": "Recall{'@'}k, MRR e nDCG sobre perguntas com resposta conhecida.",
+        "p2k": "Geração",
+        "p2v": "Fidelidade ao contexto e citações corretas, com LLM como juiz.",
+        "p3k": "Regressão no CI",
+        "p3v": "O merge é bloqueado se a métrica cair."
+      },
+      "summary": {
+        "kicker": "Resumo",
+        "title": "O pipeline completo",
+        "lede": "Cada etapa alimenta a próxima, e os testes fecham o ciclo."
+      },
+      "end": {
+        "title": "Obrigado",
+        "lede": "Perguntas?"
+      }
+    },
+    "title": "Pipeline RAG: do documento à resposta certa",
+    "footer": "Pipeline RAG",
+    "demos": {
+      "parse": {
+        "eyebrow": "Demo · Parse",
+        "title": "Do PDF bagunçado aos blocos tipados",
+        "c1": "A varredura detecta cada bloco e o seu tipo",
+        "c2": "Cabeçalho e rodapé saem do texto e viram metadados",
+        "c3": "Hifenização desfeita: a palavra volta inteira",
+        "c4": "A tabela continua tabela: linhas e colunas",
+        "c5": "Em Markdown, pronta para o chunking",
+        "c6": "Em JSON: tipo, metadados e origem de cada bloco"
+      },
+      "ingest": {
+        "eyebrow": "Demo · Ingestão",
+        "title": "Chunking: onde cortar o texto",
+        "c1": "Tamanho fixo: 3 das 16 frases cortadas ao meio",
+        "c2": "Sem overlap: 5 frases partidas, contexto perdido",
+        "c3": "Overlap 15: só 1 corte, mas 50% repetido",
+        "c4": "Por sentença: nenhuma frase partida",
+        "c5": "Por seção: corta nos títulos primeiro",
+        "c6": "Chunk grande: menos pedaços, busca menos precisa"
+      },
+      "indexing": {
+        "eyebrow": "Demo · Indexação",
+        "title": "Um chunk, duas representações",
+        "c1": "“reembolso”: subpalavras no denso, “reembols” no BM25",
+        "c2": "O WordPiece quebra o código; o BM25 guarda “a-4521”",
+        "c3": "Siglas e códigos: termos exatos e raros no BM25",
+        "c4": "Sem dizer “reembolso”, o vetor acha a devolução",
+        "c5": "Qualquer chunk: os dois índices se refazem"
+      },
+      "search": {
+        "eyebrow": "Demo · Busca híbrida",
+        "title": "Vetorial + léxica, fundidas com RRF",
+        "c1": "A vetorial vê o tema; o BM25 acerta o termo “504”",
+        "c2": "Fusão RRF: soma 1/(60 + posição) de cada lista",
+        "c3": "Sem palavra em comum: só a vetorial entende",
+        "c4": "Paráfrase: só a vetorial acha “Recuperar acesso”",
+        "c5": "Sigla exata: a léxica isola o guia de OAuth2"
+      },
+      "rerank": {
+        "eyebrow": "Demo · Rerank",
+        "title": "O cross-encoder reordena o topo",
+        "c1": "O melhor documento ficou em 4º, fora do contexto",
+        "c2": "O cross-encoder pontua cada par pergunta + doc",
+        "c3": "Precisão{'@'}3: de 33% para 100%, por +120 ms",
+        "c4": "Sem rerank: só 1 relevante chega ao LLM",
+        "c5": "Com rerank: os 3 relevantes vão para o contexto"
+      },
+      "tests": {
+        "eyebrow": "Demo · Testes",
+        "title": "Cada mudança medida no golden set",
+        "c1": "Linha de base: só vetorial, Recall{'@'}5 = 0,68",
+        "c2": "Abaixo de 0,80 no Recall{'@'}5, o CI bloqueia o merge",
+        "c3": "Híbrida: o BM25 acha o “504” e o gate aprova",
+        "c4": "Com rerank: 5 de 5 casos no top-3",
+        "c5": "Regrediu? O gate do CI barra o merge"
+      }
+    },
+    "meta": {
+      "description": "Como funciona um pipeline de RAG e como testá-lo: parse, ingestão, indexação, busca híbrida, rerank e testes.",
+      "tagAI": "IA",
+      "cover": "/decks/rag-pipeline/cover.webp"
+    }
+  }
+}

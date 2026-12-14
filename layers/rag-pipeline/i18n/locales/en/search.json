@@ -1,0 +1,33 @@
+{
+  "rag": {
+    "search": {
+      "placeholder": "Type a query…",
+      "queryLabel": "Query",
+      "col": { "v": "Vector", "f": "RRF fusion", "l": "Lexical · BM25" },
+      "sub": { "v": "cosine · threshold {min}", "terms": "terms: ", "noTerms": "none" },
+      "note": {
+        "vNone": "no match · cosine ≤ {min} for all",
+        "lNone": "no match · no terms in common",
+        "fNone": "no results",
+        "rest": "no match in the other {n}"
+      },
+      "miss": { "v": "no vector match", "l": "no lexical match" },
+      "cap": "concept-based simulated embedding · real BM25 · {n} documents",
+      "insight": {
+        "story": {
+          "password": "Only [v:vector] found “Recuperar acesso à conta”: same meaning, no words in common.",
+          "e504": "[v:Vector] only sees the “API” topic; [l:lexical] nails the exact term “504” and [f:fusion] takes the document to the top.",
+          "money": "No words in common with the corpus: [l:lexical] comes back empty; [v:vector] understands the intent.",
+          "order": "[v:Vector] and [l:lexical] agree (same term, same meaning), and [f:fusion] just confirms it.",
+          "oauth": "Exact acronym: [l:lexical] isolates the OAuth2 guide; [v:vector] also brings in neighbors from the API topic."
+        },
+        "empty": "Type a query or pick a suggestion.",
+        "none": "No document matched: no terms in common and cosine below {min}.",
+        "vectorOnly": "No terms in common: only [v:vector] found documents, by meaning.",
+        "lexicalOnly": "Only [l:lexical] found matches: the term matches, but the meaning is below the threshold.",
+        "disagree": "[v:Vector] and [l:lexical] disagree on 1st place; [f:fusion] goes with “{top}”.",
+        "agree": "[v:Vector] and [l:lexical] agree on 1st place: “{top}”."
+      }
+    }
+  }
+}

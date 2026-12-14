@@ -38,6 +38,7 @@ Ganchos de depuração no navegador: `window.__deck` (`slug`, `go(i)`, `index`, 
 
 - `→`, `PageDown`, espaço: próximo · `←`, `PageUp`: anterior · `Home` / `End`: primeiro / último
 - `F`: tela cheia
+- Idioma (PT · EN): no seletor do diretório; vale para todas as apresentações (cookie `deck_locale`).
 - Arrastar um modelo 3D gira o modelo; clicar nele faz um pulso.
 - No touch, deslize para os lados para trocar de slide.
 - Na agenda e no resumo, clicar num item leva ao slide dele.
@@ -46,23 +47,28 @@ Ganchos de depuração no navegador: `window.__deck` (`slug`, `go(i)`, `index`, 
 
 ```
 nuxt.config.ts                  app raiz (só o diretório). Toda pasta em layers/* vira layer automaticamente
-app/pages/index.vue             diretório de apresentações
+app/pages/index.vue             diretório de apresentações (com o seletor de idioma)
+i18n/locales/                   textos do diretório (pt-BR, en)
 layers/
   core/                         motor, sem texto nem assets de nenhuma apresentação
-    nuxt.config.ts              @tresjs/nuxt, módulo decks, CSS global, fontes. É a única layer com auto-import de componentes
+    nuxt.config.ts              @tresjs/nuxt, @nuxtjs/i18n, módulo decks, CSS global, fontes. É a única layer com auto-import de componentes
+    i18n/                       i18n.config.ts (vue-i18n) e locales/{pt-BR,en}.json (textos do motor)
     modules/decks.ts            descobre as layers que têm app/deck.{js,ts} e gera o registro #decks
     app/
       components/DeckPlayer.vue palco 1920×1080, slides, ponteiro (giro/swipe), layout 3D por slide
       components/slides/        SlideTitle, SlideAgenda, SlideDivider, SlideConcept, SlideDemo, SlideSummary, SlideEnd
       components/scene/         SceneCanvas (canvas, câmera, luzes, sombras) e SceneModels (GLB, animação, picking)
       composables/useDeck.ts    slide atual ↔ #n e atalhos de teclado
+      composables/useDeckText.ts tx(): traduz textos do deck que são chaves de i18n (literais passam direto)
+      components/LocaleSwitch.vue seletor PT · EN (usado no diretório); plugins/locale.client.ts salva a escolha
       utils/defineDeck.ts       contrato de uma apresentação
       pages/dev/demo.vue        harness de demos
       lib/                      stage3d.ts (constantes da câmera), ui.ts (countUp), RoomEnvironment170.ts
       assets/css/               base.css (tokens, componentes) e deck.css (layout dos slides)
   rag-pipeline/                 apresentação "Pipeline RAG" (19 slides, 6 demos, 7 modelos 3D)
-    nuxt.config.ts              components: []
-    app/deck.ts                 slides, demos, cena 3D
+    nuxt.config.ts              components: [], arquivos de i18n da layer
+    i18n/locales/{pt-BR,en}/    deck.json (slides, metadados, legendas) + um JSON por demo, sob a chave rag.*
+    app/deck.ts                 slides, demos, cena 3D (textos = chaves rag.*)
     app/app.config.ts           metadados para o diretório
     app/pages/rag-pipeline.vue  rota /rag-pipeline → <DeckPlayer :deck="deck" />
     app/components/demos/       DemoParse, DemoIngest, DemoIndexing, DemoSearch, DemoRerank, DemoTests
@@ -79,7 +85,7 @@ precisam do `npm run dev` rodando (base padrão `http://127.0.0.1:3210`).
 | comando                                                                                                                                             | o quê                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `node scripts/new-deck.ts <slug> "<Título>" [--with-3d] [--no-agenda] [--dry-run]`                                                                  | cria uma layer mínima em `layers/<slug>/`. Slugs reservados: `dev`, `index`, `_nuxt`, `decks`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `node scripts/covers.ts [slugs...] [--base url]`                                                                                                    | captura o slide 1 (`?freeze=1`) e grava `layers/<slug>/public/decks/<slug>/cover.webp` (1280×720, precisa do ImageMagick `magick`). Sem slugs, gera a capa de todas                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `node scripts/covers.ts [slugs...] [--base url]`                                                                                                    | captura o slide 1 (`?freeze=1`) e grava `layers/<slug>/public/decks/<slug>/cover.webp` (pt-BR) e, se a layer tiver `i18n/locales/`, `cover.en.webp` (1280×720, precisa do ImageMagick `magick`). Sem slugs, gera a capa de todas                                                                                                                                                                                                                                                                                                                                                         |
 | `node scripts/qa-deck.ts <slug> [--base url] [--out pasta]`                                                                                         | QA funcional: teclado, hash, cliques, arrastar modelo, demos, erros de console; "sem saltos" (5 trocas de slide a cada 120 ms → `__deck.scene.busy()` falso em até 5 s, sem erros) e `prefers-reduced-motion` (carrega e navega sem erros)                                                                                                                                                                                                                                                                                                                                               |
 | `node scripts/visual-diff.ts <modo> [--deck slug] [--out pasta]`                                                                                    | comparação pixel a pixel referência × nova. Modos: `slides`, `fx3d`, `transitions`, `demos`, `demofx`, `clips` (e `all`). URLs via env `REF_DECK`, `REF_HARNESS`, `NEW_DECK`, `NEW_HARNESS`. `clips`: poses-chave dos clips 3D em cada transição (frames 0, 8, 16, 24, 36, 60; `?freeze=1` + `window.__clipF` + relógio falso, NEW × NEW = 0,00%). A baseline de :8766 é anterior aos clips: para `clips`/`transitions`, gere uma referência nova (`npm run generate`, copie `.output/public`, sirva numa porta e aponte `REF_DECK`/`REF_HARNESS`; passo a passo no cabeçalho do script) |
 | `node scripts/filmstrip.ts <slug> <de> <para> [--ms 1100] [--step 32] [--crop x,y,w,h] [--reduce] [--freeze] [--cols 8] [--base url] [--out pasta]` | folha de contato (PNG, um rótulo de frame por quadro) de uma transição, com relógio falso avançado em passos de 16 ms. `--seq "1>5,5>4" --at 120` encadeia navegações (interrupções: ir e voltar rápido). `--freeze` deixa o 3D bit a bit reprodutível (flutuação parada). Precisa do ImageMagick `magick`                                                                                                                                                                                                                                                                               |
@@ -96,6 +102,7 @@ npm run typecheck      # nuxi typecheck + tsc -p scripts/tsconfig.json
 npm run lint           # oxlint
 npm run format         # oxfmt (grava)
 npm run format:check   # oxfmt --check (só confere)
+npm run i18n           # node scripts/i18n-check.ts: mesmas chaves em pt-BR/en e mensagens que compilam
 npm run qa             # node scripts/qa-deck.ts rag-pipeline (precisa do npm run dev)
 ```
 

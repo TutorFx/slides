@@ -1,0 +1,8 @@
+{
+  "core": {
+    "nav": { "prev": "Previous", "next": "Next" },
+    "autoplay": { "paused": "paused, resumes on its own" },
+    "demo": { "unavailable": "Demo “{id}” unavailable" },
+    "locale": { "label": "Language" }
+  }
+}

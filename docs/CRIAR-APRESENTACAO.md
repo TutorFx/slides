@@ -363,6 +363,43 @@ node scripts/covers.ts minha-apresentacao     # → layers/minha-apresentacao/pu
 O script captura o slide 1 com `?freeze=1`, sem o rodapé e sem o loader, e converte para WebP 1280×720.
 Precisa do ImageMagick (`magick`).
 
+## 6b. Idiomas (i18n)
+
+O app usa [@nuxtjs/i18n](https://i18n.nuxtjs.org) (registrado no core) com **pt-BR (padrão)** e **en**, sem prefixo
+de rota. O idioma é trocado pelo seletor `PT · EN` do diretório (`<LocaleSwitch>` do core); a escolha fica salva no
+cookie `deck_locale` e vale para o diretório e para todas as apresentações (`plugins/locale.client.ts`, que também
+mantém o `<html lang>`).
+
+**Textos do deck.** Todo campo de texto de `deck.ts` (slides, `demos[id].meta`, legendas do autoplay,
+`title`/`footer`) e de `app.config.ts` (`title`, `description`, `tags`) aceita **uma chave de i18n ou um texto
+literal**: o core passa tudo por `tx()` (`composables/useDeckText.ts`), que traduz quando a chave existe e devolve
+o literal caso contrário. Uma apresentação nova (gerada com literais) funciona em português sem nada de i18n;
+para traduzi-la:
+
+1. Crie `layers/<slug>/i18n/locales/pt-BR.json` e `en.json` (ou pastas `pt-BR/` e `en/` com vários arquivos)
+   e declare-os no `nuxt.config.ts` da layer — os arquivos das layers são somados aos do core:
+   ```ts
+   export default defineNuxtConfig({
+     components: [],
+     i18n: {
+       locales: [
+         { code: 'pt-BR', file: 'pt-BR.json' },
+         { code: 'en', file: 'en.json' },
+       ],
+     },
+   })
+   ```
+2. Use um prefixo próprio (ex. `minha.*`) para não colidir com outras layers, e troque os literais do `deck.ts`
+   pelas chaves (``const k = (key: string) => `minha.${key}` ``, como em `layers/rag-pipeline/app/deck.ts`).
+3. Nas demos, use `const { t, locale } = useI18n()`. Mantenha a lógica pura (`lib/logic/`) sem i18n: ela devolve
+   chaves (+ parâmetros) e o componente traduz. Números de interface seguem o idioma (`toLocaleString(locale)`).
+4. Rode `npm run i18n` (paridade de chaves entre idiomas e sintaxe das mensagens).
+
+Sintaxe do vue-i18n: HTML (`<br>`, `<code>`) é permitido; `@`, `{`, `}`, `|` e `$` literais precisam de escape
+(`Recall{'@'}5`), senão o arquivo inteiro do idioma deixa de carregar. No Pipeline RAG, só a interface é traduzida:
+os **dados das demos** (documentos, consultas, chunks, golden set) ficam em português nos dois idiomas, porque o
+tokenizer, as stopwords e o stemmer são de português.
+
 ## 7. QA e verificação visual
 
 ```bash
@@ -428,6 +465,7 @@ npm run qa             # node scripts/qa-deck.ts rag-pipeline
 - **Ids de demo** precisam ser únicos entre todas as apresentações, porque o CSS `.demo-<id>` é global.
   Prefixe com o tema se houver risco de colisão.
 - **Palco fixo**: posicione tudo em px de 1920×1080. A escala para a janela é automática.
+- **Seletores do autoplay**: não dependa do texto visível (muda com o idioma); use classes ou `data-*`.
 - **Página da rota**: o nome do arquivo tem que ser `app/pages/<slug>.vue`. As rotas `/dev/*` e `/` são do
   core e do app raiz.
 - **Extrair para outro repositório**: uma layer só depende de `layers/core`, então pode virar um repo

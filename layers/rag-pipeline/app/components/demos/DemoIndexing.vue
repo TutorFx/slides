@@ -8,7 +8,7 @@
     @pointerleave="clearHL"
   >
     <div class="ix-g ix-top">
-      <div class="ix-k">Chunk</div>
+      <div class="ix-k">{{ t('rag.indexing.chunk') }}</div>
       <input
         v-model="text"
         class="field"
@@ -16,12 +16,12 @@
         maxlength="140"
         spellcheck="false"
         autocomplete="off"
-        aria-label="Chunk"
+        :aria-label="t('rag.indexing.chunk')"
         @input="onInput"
         @keydown="onKey"
       />
       <div class="ix-ex">
-        <span class="ix-ex-l">exemplos</span>
+        <span class="ix-ex-l">{{ t('rag.indexing.examplesLabel') }}</span>
         <button
           v-for="(ex, i) in EXAMPLES"
           :key="i"
@@ -30,7 +30,7 @@
           type="button"
           @click="pick(ex)"
         >
-          {{ ex.label }}
+          {{ t(`rag.indexing.examples.${ex.key}`) }}
         </button>
       </div>
     </div>
@@ -38,11 +38,11 @@
     <section class="ix-lane ix-dense">
       <div class="ix-g ix-head">
         <div class="ix-title">
-          <b>Denso<i> · embedding</i></b>
-          <span>busca semântica: significado, sinônimos</span>
+          <b>{{ t('rag.indexing.dense.title') }}<i> · embedding</i></b>
+          <span>{{ t('rag.indexing.dense.sub') }}</span>
         </div>
         <div class="ix-rl">
-          <span>vetor<small>64 de 768 dimensões · simulado</small></span>
+          <span>{{ t('rag.indexing.dense.vector') }}<small>{{ t('rag.indexing.dense.dims') }}</small></span>
           <span class="ix-leg"
             ><i style="background: var(--red-600)" /><i style="background: var(--red-100)" />−<i
               style="background: var(--blue-100); margin-left: 6px"
@@ -84,21 +84,21 @@
         </div>
         <div class="ix-arr">
           <span class="ms">arrow_forward</span>
-          <small>encoder</small>
+          <small>{{ t('rag.indexing.dense.encoder') }}</small>
         </div>
         <div class="ix-vec">
-          <div ref="heatEl" class="ix-heat" title="64 das 768 dimensões (simulado)">
+          <div ref="heatEl" class="ix-heat" :title="t('rag.indexing.dense.heatTitle')">
             <i v-for="(c, i) in heatColors" :key="i" :style="{ backgroundColor: c }" />
           </div>
           <div class="ix-nn">
-            <div class="ix-nn-h">vizinhos mais próximos · cosseno</div>
+            <div class="ix-nn-h">{{ t('rag.indexing.dense.neighbors') }}</div>
             <div ref="nnList" class="ix-nn-list">
               <div v-for="d in nn" :key="d.id" class="ix-nn-row" :data-nn="d.id">
                 <div class="ix-nn-t">{{ d.text }}</div>
                 <div class="ix-nn-b">
                   <span class="ix-doc">{{ d.id }}</span>
                   <span class="ix-bar"><i :style="{ width: d.width }" /></span>
-                  <span class="ix-nn-v">{{ d.val }}</span>
+                  <span class="ix-nn-v">{{ f2.format(d.val) }}</span>
                 </div>
               </div>
             </div>
@@ -110,39 +110,43 @@
     <section class="ix-lane ix-sparse">
       <div class="ix-g ix-head">
         <div class="ix-title">
-          <b>Esparso<i> · BM25</i></b>
-          <span>busca léxica: termos exatos, códigos, siglas</span>
+          <b>{{ t('rag.indexing.sparse.title') }}<i> · BM25</i></b>
+          <span>{{ t('rag.indexing.sparse.sub') }}</span>
         </div>
         <div class="ix-rl">
-          <span>índice invertido<small>{{ idxCount }}</small></span>
-          <span class="ix-leg"><span class="ix-doc new">d5</span>este chunk (novo)</span>
+          <span>{{ t('rag.indexing.sparse.inverted') }}<small>{{ idxCount }}</small></span>
+          <span class="ix-leg"><span class="ix-doc new">d5</span>{{ t('rag.indexing.sparse.thisChunk') }}</span>
         </div>
       </div>
       <div class="ix-g ix-body">
         <div class="ix-steps3">
-          <div class="ix-k">minúsculas<small>sem acentos</small></div>
-          <div class="ix-k">stopwords<small>{{ stopCount }}</small></div>
-          <div class="ix-k">stemming<small>{{ termCount }}</small></div>
+          <div class="ix-k">
+            {{ t('rag.indexing.sparse.lower') }}<small>{{ t('rag.indexing.sparse.noAccents') }}</small>
+          </div>
+          <div class="ix-k">{{ t('rag.indexing.sparse.stopwords') }}<small>{{ stopCount }}</small></div>
+          <div class="ix-k">{{ t('rag.indexing.sparse.stemming') }}<small>{{ termCount }}</small></div>
         </div>
         <div ref="chainBox" class="ix-chain">
           <div
-            v-for="(t, i) in shownCols"
+            v-for="(tm, i) in shownCols"
             :key="gen + ':' + i"
             class="ix-col"
-            :class="{ hl: hlSpan(t.s, t.e) }"
+            :class="{ hl: hlSpan(tm.s, tm.e) }"
             data-hk="col"
-            :data-s="t.s"
-            :data-e="t.e"
+            :data-s="tm.s"
+            :data-e="tm.e"
           >
-            <div class="ix-cell"><span class="ix-chip">{{ t.w }}</span></div>
-            <div class="ix-cell"><span class="ix-chip" :class="{ stop: t.stop }">{{ t.w }}</span></div>
-            <div v-if="t.stop" class="ix-cell c3"><span class="ix-gone" /></div>
+            <div class="ix-cell"><span class="ix-chip">{{ tm.w }}</span></div>
+            <div class="ix-cell"><span class="ix-chip" :class="{ stop: tm.stop }">{{ tm.w }}</span></div>
+            <div v-if="tm.stop" class="ix-cell c3"><span class="ix-gone" /></div>
             <div v-else class="ix-cell c3">
-              <span class="ix-chip ix-term">{{ t.stem }}</span
-              ><span v-if="t.stem !== t.w" class="ix-orig">{{ t.w }}</span>
+              <span class="ix-chip ix-term">{{ tm.stem }}</span
+              ><span v-if="tm.stem !== tm.w" class="ix-orig">{{ tm.w }}</span>
             </div>
           </div>
-          <span v-if="!terms.length" :key="gen + ':empty'" class="ix-empty">nenhuma palavra</span>
+          <span v-if="!terms.length" :key="gen + ':empty'" class="ix-empty">{{
+            t('rag.indexing.sparse.noWords')
+          }}</span>
           <div v-if="colMore" :key="gen + ':more'" class="ix-col">
             <div class="ix-cell">
               <span class="ix-chip ix-more">{{ colHidden ? '+' + nInt.format(colHidden) : '' }}</span>
@@ -151,11 +155,12 @@
         </div>
         <div class="ix-arr">
           <span class="ms">arrow_forward</span>
-          <small>indexador</small>
+          <small>{{ t('rag.indexing.sparse.indexer') }}</small>
         </div>
         <div ref="tbl" class="ix-tbl">
           <div :key="gen + ':th'" class="ix-tr ix-th">
-            <span>termo</span><span>postings</span><span class="ix-num">idf</span>
+            <span>{{ t('rag.indexing.sparse.term') }}</span><span>{{ t('rag.indexing.sparse.postings') }}</span
+            ><span class="ix-num">{{ t('rag.indexing.sparse.idf') }}</span>
           </div>
           <div
             v-for="r in rows"
@@ -171,14 +176,18 @@
                 v-for="p in r.posts"
                 :key="p.doc"
                 :class="p.doc === 'd5' ? 'ix-doc new' : 'ix-doc'"
-                :title="p.title"
+                :title="p.doc === 'd5' ? t('rag.indexing.sparse.thisChunk') : p.title"
                 >{{ p.doc }}</span
               ></span
             >
-            <span class="ix-num">{{ r.idf }}</span>
+            <span class="ix-num">{{ f2.format(r.idf) }}</span>
           </div>
-          <div v-if="footMore" :key="gen + ':foot'" class="ix-tr ix-foot">+{{ nInt.format(footMore) }} termos</div>
-          <div v-if="!rows.length" :key="gen + ':none'" class="ix-tr ix-foot">nenhum termo para indexar</div>
+          <div v-if="footMore" :key="gen + ':foot'" class="ix-tr ix-foot">
+            {{ t('rag.indexing.sparse.moreTerms', { n: nInt.format(footMore) }, footMore) }}
+          </div>
+          <div v-if="!rows.length" :key="gen + ':none'" class="ix-tr ix-foot">
+            {{ t('rag.indexing.sparse.noTerms') }}
+          </div>
         </div>
       </div>
     </section>
@@ -214,19 +223,21 @@ interface NnRow {
   id: string
   text: string
   width: string
-  val: string
+  val: number // cosseno (formatado no template, conforme o idioma)
 }
 interface IndexRow {
   term: string
   posts: { doc: string; title: string | undefined }[]
-  idf: string
+  idf: number // formatado no template, conforme o idioma
 }
 type Span = [start: number, end: number]
 const isWord = (t: LexTerm): t is LexWord => !t.stop
 
-const f2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const nInt = new Intl.NumberFormat('pt-BR')
-const plural = (n: number, one: string, many: string) => `${nInt.format(n)} ${n === 1 ? one : many}`
+const { t, locale } = useI18n()
+const f2 = computed(() => new Intl.NumberFormat(locale.value, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
+const nInt = computed(() => new Intl.NumberFormat(locale.value))
+/** "{n} unidade(s)" com plural do i18n (key = mensagem "… | …") */
+const plural = (key: string, n: number) => t(`rag.indexing.${key}`, { n: nInt.value.format(n) }, n)
 const E = 'cubic-bezier(.2,0,0,1)'
 
 const root = ref<HTMLElement | null>(null),
@@ -265,12 +276,16 @@ const hlStems = shallowRef(new Set<string | null>())
 
 const shownGroups = computed(() => groups.value.slice(0, wpShown.value))
 const shownCols = computed(() => terms.value.slice(0, colShown.value))
-const wpCount = computed(() => plural(pieces.value.length, 'token', 'tokens'))
-const stopCount = computed(() => plural(terms.value.filter((t) => t.stop).length, 'removida', 'removidas'))
-const termCount = computed(() =>
-  plural(new Set(terms.value.filter((t) => !t.stop).map((t) => t.stem)).size, 'termo', 'termos'),
+const wpCount = computed(() => plural('tokens', pieces.value.length))
+const stopCount = computed(() => plural('removed', terms.value.filter((x) => x.stop).length))
+const termCount = computed(() => plural('terms', new Set(terms.value.filter((x) => !x.stop).map((x) => x.stem)).size))
+const idxCount = computed(() =>
+  t(
+    'rag.indexing.sparse.idxCount',
+    { m: nInt.value.format(idxMine.value), n: nInt.value.format(idxTotal.value) },
+    idxTotal.value,
+  ),
 )
-const idxCount = computed(() => `${nInt.format(idxMine.value)} de ${nInt.format(idxTotal.value)} termos`)
 
 /* ---------------- render ---------------- */
 function computeDense(ps: WordPiece[]) {
@@ -296,8 +311,8 @@ function computeChain(ts: LexTerm[]) {
   colHidden.value = 0
 }
 
-function computeIndex(ts: LexTerm[], t: string) {
-  const idx = buildIndex([...CORPUS, { id: 'd5', text: t }])
+function computeIndex(ts: LexTerm[], txt: string) {
+  const idx = buildIndex([...CORPUS, { id: 'd5', text: txt }])
   const mine = [...new Set(ts.filter(isWord).map((x) => x.stem))].sort((a, b) =>
     a.localeCompare(b, 'pt-BR', { numeric: true }),
   )
@@ -306,17 +321,17 @@ function computeIndex(ts: LexTerm[], t: string) {
     term,
     posts: (idx.terms.get(term) || []).map((p) => ({
       doc: p.doc,
-      title: p.doc === 'd5' ? 'este chunk (novo)' : CORPUS.find((d) => d.id === p.doc)?.text,
+      title: CORPUS.find((d) => d.id === p.doc)?.text, // d5 (este chunk): título traduzido no template
     })),
-    idf: f2.format(idx.idf(term)),
+    idf: idx.idf(term),
   }))
   footMore.value = mine.length - shown.length
   idxMine.value = mine.length
   idxTotal.value = idx.terms.size
 }
 
-function computeVector(t: string) {
-  const v = embed(t)
+function computeVector(txt: string) {
+  const v = embed(txt)
   const cs: string[] = []
   for (let i = 0; i < HEAT; i++) {
     const x = Math.max(-1, Math.min(1, v[i]! / HEAT_SCALE))
@@ -324,11 +339,11 @@ function computeVector(t: string) {
     cs.push(`color-mix(in srgb, var(${x >= 0 ? '--blue-600' : '--red-600'}) ${p}%, var(--grey-100))`)
   }
   heatColors.value = cs
-  const top = neighbors(t, 3, v).map((d) => ({
+  const top = neighbors(txt, 3, v).map((d) => ({
     id: d.id,
     text: d.text,
     width: (Math.max(0, d.cos) * 100).toFixed(1) + '%',
-    val: f2.format(d.cos),
+    val: d.cos,
   }))
   // neighbours: FLIP when the ranking changes (same algorithm as ui.ts flip())
   const before = nn.value.map((d) => d.id)
@@ -377,19 +392,19 @@ const overH = (el: HTMLElement) => el.scrollHeight > el.clientHeight + 1
 /** Recomputes everything; resolves once the DOM (incl. "+N" truncation) is final. */
 let pending: Promise<void> = Promise.resolve()
 function update() {
-  const t = text.value
-  const ps = wordpiece(t)
-  const ts = lexTerms(t)
+  const txt = text.value
+  const ps = wordpiece(txt)
+  const ts = lexTerms(txt)
   pieces.value = ps
   terms.value = ts
-  shownText.value = t
+  shownText.value = txt
   clearHL()
   gen.value++
   const g = gen.value
   computeDense(ps)
   computeChain(ts)
-  computeIndex(ts, t)
-  const flipNN = computeVector(t)
+  computeIndex(ts, txt)
+  const flipNN = computeVector(txt)
   pending = (async () => {
     await nextTick()
     flipNN?.()
@@ -446,14 +461,14 @@ function applyHL(el: HTMLElement) {
   const ts = terms.value
   let spans: Span[]
   if (el.dataset.hk === 'row') {
-    spans = ts.filter((t) => t.stem === el.dataset.term).map((t): Span => [t.s, t.e])
+    spans = ts.filter((x) => x.stem === el.dataset.term).map((x): Span => [x.s, x.e])
   } else {
     const s = Number(el.dataset.ws ?? el.dataset.s),
       e = Number(el.dataset.we ?? el.dataset.e)
-    spans = [[s, e], ...ts.filter((t) => ov(t.s, t.e, s, e)).map((t): Span => [t.s, t.e])]
+    spans = [[s, e], ...ts.filter((x) => ov(x.s, x.e, s, e)).map((x): Span => [x.s, x.e])]
   }
   const hit = (s: number, e: number) => spans.some(([a, b]) => ov(a, b, s, e))
-  hlStems.value = new Set(ts.filter((t) => !t.stop && hit(t.s, t.e)).map((t) => t.stem))
+  hlStems.value = new Set(ts.filter((x) => !x.stop && hit(x.s, x.e)).map((x) => x.stem))
   hlSpans.value = spans
   hovering.value = true
 }

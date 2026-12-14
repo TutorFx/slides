@@ -1,0 +1,43 @@
+{
+  "rag": {
+    "indexing": {
+      "chunk": "Chunk",
+      "examplesLabel": "examples",
+      "examples": {
+        "original": "Original",
+        "codes": "Acronyms & codes",
+        "chat": "Conversational"
+      },
+      "tokens": "{n} token | {n} tokens",
+      "removed": "{n} removed | {n} removed",
+      "terms": "{n} term | {n} terms",
+      "dense": {
+        "title": "Dense",
+        "sub": "semantic search: meaning, synonyms",
+        "vector": "vector",
+        "dims": "64 of 768 dimensions · simulated",
+        "encoder": "encoder",
+        "heatTitle": "64 of the 768 dimensions (simulated)",
+        "neighbors": "nearest neighbors · cosine"
+      },
+      "sparse": {
+        "title": "Sparse",
+        "sub": "lexical search: exact terms, codes, acronyms",
+        "inverted": "inverted index",
+        "idxCount": "{m} of {n} terms | {m} of {n} term | {m} of {n} terms",
+        "thisChunk": "this chunk (new)",
+        "lower": "lowercase",
+        "noAccents": "no accents",
+        "stopwords": "stopwords",
+        "stemming": "stemming",
+        "noWords": "no words",
+        "indexer": "indexer",
+        "term": "term",
+        "postings": "postings",
+        "idf": "idf",
+        "moreTerms": "+{n} terms | +{n} term | +{n} terms",
+        "noTerms": "no terms to index"
+      }
+    }
+  }
+}

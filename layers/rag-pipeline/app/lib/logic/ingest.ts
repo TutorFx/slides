@@ -166,15 +166,19 @@ export function chunkStats(doc: AnalyzedDoc, chunks: Chunk[]): ChunkStats {
 }
 
 // ------------------------------------------------------ slide copy
+// Textos da interface: chaves de i18n (rag.ingest.* em i18n/locales/<idioma>/ingest.json), traduzidas pelo componente.
 export const MODES: { id: Strategy; label: string }[] = [
-  { id: 'fixed', label: 'Tamanho fixo' },
-  { id: 'sentence', label: 'Por sentença' },
-  { id: 'section', label: 'Por seção' },
+  { id: 'fixed', label: 'rag.ingest.mode.fixed' },
+  { id: 'sentence', label: 'rag.ingest.mode.sentence' },
+  { id: 'section', label: 'rag.ingest.mode.section' },
 ]
-export const DESC: Record<Strategy, (size: number, overlap: number) => string> = {
-  fixed: (s, o) =>
-    `Janelas de ${s} palavras${o ? `; cada uma repete ${o} da anterior` : ', sem overlap'}. Frases e seções são ignoradas.`,
-  sentence: (s, o) =>
-    `Frases inteiras, até ${s} palavras por chunk.${o ? ` O overlap só repete frases finais que cabem em ${o}.` : ' Sem overlap.'}`,
-  section: (s) => `Corta nos títulos primeiro. Seção com mais de ${s} palavras é dividida por frase.`,
+/** Descrição da estratégia: chave de i18n + parâmetros (s = tamanho, o = overlap). */
+export interface DescMsg {
+  key: string
+  params: { s: number; o: number }
+}
+export const DESC: Record<Strategy, (size: number, overlap: number) => DescMsg> = {
+  fixed: (s, o) => ({ key: o ? 'rag.ingest.desc.fixed' : 'rag.ingest.desc.fixedNoOv', params: { s, o } }),
+  sentence: (s, o) => ({ key: o ? 'rag.ingest.desc.sentence' : 'rag.ingest.desc.sentenceNoOv', params: { s, o } }),
+  section: (s, o) => ({ key: 'rag.ingest.desc.section', params: { s, o } }),
 }

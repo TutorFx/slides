@@ -37,7 +37,7 @@
           :style="geo[rg.k]"
         >
           <div class="fr" :style="{ clipPath: clipOf(rg.k) }" />
-          <span :ref="(el) => (labEls[i] = el)" class="lab">{{ rg.label }}</span>
+          <span :ref="(el) => (labEls[i] = el)" class="lab">{{ t(rg.label) }}</span>
         </div>
         <div v-if="fix" class="fx" :class="{ hl: hl('hyph') }" data-k="hyph" :style="fxStyle">{{ fix.word }}</div>
         <div class="scan" :style="{ top: scanTop, opacity: scanOp }" />
@@ -47,12 +47,12 @@
       <div class="bar">
         <div class="seg">
           <button v-for="[v, label] in SEG" :key="v" :class="{ on: v === view }" :data-v="v" @click="setView(v)">
-            {{ label }}
+            {{ t(label) }}
           </button>
         </div>
         <button class="btn btn-run" @click="run(240)">
           <span class="ms">{{ ran ? 'replay' : 'play_arrow' }}</span
-          ><span>{{ ran ? 'Extrair de novo' : 'Extrair' }}</span>
+          ><span>{{ ran ? t('rag.parse.runAgain') : t('rag.parse.run') }}</span>
         </button>
       </div>
       <div class="views">
@@ -60,7 +60,7 @@
         <div ref="vBlocks" class="view v-blocks" :class="{ hidden: view !== 'blocks' }">
           <div v-for="c in cards" :key="c.k" :class="['blk', c.cls, { in: outIn[c.k], hl: hl(c.k) }]" :data-k="c.k">
             <div>
-              <span :class="['tag', { neutral: c.neutral }]"><span class="ms">{{ c.icon }}</span>{{ c.label }}</span>
+              <span :class="['tag', { neutral: c.neutral }]"><span class="ms">{{ c.icon }}</span>{{ t(c.label) }}</span>
             </div>
             <div class="b-body">
               <div v-if="c.type === 'heading'" class="b-h">{{ c.b.text }}</div>
@@ -89,23 +89,23 @@
               <div v-else class="m">
                 <div class="kvs">
                   <span v-for="[k, v] in kvs" :key="k" class="kv"
-                    ><span class="kv-k">{{ k }}</span><span class="kv-v">{{ v }}</span></span
+                    ><span class="kv-k">{{ t(k) }}</span><span class="kv-v">{{ v }}</span></span
                   >
                 </div>
                 <div class="nz">
-                  <span class="nz-l">ruído removido</span>
+                  <span class="nz-l">{{ t('rag.parse.noiseRemoved') }}</span>
                   <span
                     v-for="n in R.noise_removed"
                     :key="n"
                     class="tag accent-red"
                     :class="{ hl: hl(NOISE_KEY[n]) }"
                     :data-k="NOISE_KEY[n]"
-                    >{{ NOISE_LABEL[n] }}</span
+                    >{{ t(NOISE_LABEL[n]) }}</span
                   >
                 </div>
               </div>
             </div>
-            <div class="blk-meta">{{ c.meta }}</div>
+            <div class="blk-meta">{{ metaText(c.meta) }}</div>
           </div>
         </div>
         <!-- JSON / Markdown -->
@@ -135,7 +135,7 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
 import type { DemoCtx, DemoExposed } from '#layers/core/types/deck'
-import type { Block, BlockType, ParagraphSeg, Tok } from '../../lib/logic/parse'
+import type { Block, BlockType, ParagraphSeg, Tok, UiText } from '../../lib/logic/parse'
 import {
   PAGE,
   parsePage,
@@ -151,6 +151,15 @@ import {
 } from '../../lib/logic/parse'
 
 const props = defineProps<{ ctx: DemoCtx }>()
+const { t, locale } = useI18n()
+/** meta de um card (chave + parâmetros); números com o separador de milhar do idioma */
+const metaText = (m: UiText | null) => {
+  if (!m) return ''
+  const params = Object.fromEntries(
+    Object.entries(m.params || {}).map(([k, v]) => [k, typeof v === 'number' ? v.toLocaleString(locale.value) : v]),
+  )
+  return m.n == null ? t(m.key, params) : t(m.key, params, m.n)
+}
 
 type View = 'blocks' | 'json' | 'md'
 /** Região detectada na página: ruído (removido) ou bloco. src = índices das linhas da página. */
@@ -167,7 +176,7 @@ interface CardBase {
   cls: string
   label: string
   icon: string
-  meta: string
+  meta: UiText | null
   neutral: boolean
 }
 /** Card de bloco: type, b, segs e num correlacionados (o template estreita por c.type). */
@@ -192,9 +201,9 @@ const asEl = (r: ElRef | undefined) => r as HTMLElement
 const PAD = { x: 8, t: 13, b: 8 } // region box padding around the ink
 const T_SCAN = 2600 // ms, top → bottom of the page
 const SEG: [View, string][] = [
-  ['blocks', 'Blocos'],
-  ['json', 'JSON'],
-  ['md', 'Markdown'],
+  ['blocks', 'rag.parse.view.blocks'],
+  ['json', 'rag.parse.view.json'],
+  ['md', 'rag.parse.view.md'],
 ]
 
 /* ---------- static model ---------- */
@@ -208,7 +217,7 @@ const paraIdx = R.blocks.findIndex((b) => b.fixes && b.fixes.length)
 const fix = paraIdx >= 0 ? (R.blocks[paraIdx]?.fixes?.[0] ?? null) : null
 const lines = pageLineViews(PAGE, R)
 const regions: Region[] = [
-  ...R.noise.map((n) => ({ k: n.type, src: n.src, noise: true, label: 'removido', cls: 'noise accent-red' })),
+  ...R.noise.map((n) => ({ k: n.type, src: n.src, noise: true, label: 'rag.parse.removed', cls: 'noise accent-red' })),
   ...R.blocks.map((b, i) => ({
     k: keyOf(i),
     src: b.src,
@@ -234,12 +243,12 @@ const cards: Card[] = [
       num: b.type === 'table' ? b.header.map((_, j) => isNumCol(b.rows, j)) : null,
     } as BlockCard
   }),
-  { k: 'meta', type: 'meta', cls: 'ty-meta', label: 'Metadados', icon: 'sell', meta: '', neutral: true },
+  { k: 'meta', type: 'meta', cls: 'ty-meta', label: 'rag.parse.type.meta', icon: 'sell', meta: null, neutral: true },
 ]
 const kvs: [string, string | null][] = [
-  ['fonte', R.source],
-  ['página', String(R.page)],
-  ['seção', R.section],
+  ['rag.parse.kv.source', R.source],
+  ['rag.parse.kv.page', String(R.page)],
+  ['rag.parse.kv.section', R.section],
 ]
 const codeViews: { v: Exclude<View, 'blocks'>; cls: string; lines: CodeLine[] }[] = [
   { v: 'json', cls: 'view code cv', lines: jsonLines(R) },
@@ -405,19 +414,21 @@ function detect(rg: Region, i: number) {
   )
 }
 function frame(now: number) {
-  const t = now - t0,
+  const elapsed = now - t0,
     H = PAGE.height
-  if (t >= 0) {
-    const y = Math.min(1, t / T_SCAN) * H
+  if (elapsed >= 0) {
+    const y = Math.min(1, elapsed / T_SCAN) * H
     scanTop.value = y + 'px'
-    scanOp.value = String(t < 90 ? t / 90 : t > T_SCAN - 160 ? Math.max(0, (T_SCAN - t) / 160) : 1)
+    scanOp.value = String(
+      elapsed < 90 ? elapsed / 90 : elapsed > T_SCAN - 160 ? Math.max(0, (T_SCAN - elapsed) / 160) : 1,
+    )
     for (const rg of regions) {
       const b = rgBox[rg.k]! // layout() mediu todas as regiões
       if (boxIn[rg.k] && reveal[rg.k]! < 1) reveal[rg.k] = Math.max(0, Math.min(1, (y - b.top) / (b.bottom - b.top)))
     }
-    while (events.length && events[0]!.t <= t) events.shift()!.fn()
+    while (events.length && events[0]!.t <= elapsed) events.shift()!.fn()
   }
-  if (events.length || t < T_SCAN) schedule()
+  if (events.length || elapsed < T_SCAN) schedule()
 }
 function run(delay: number) {
   stop()

@@ -53,7 +53,8 @@ export interface Neighbor extends CorpusDoc {
   cos: number
 }
 export interface Example {
-  label: string
+  key: string // rótulo do chip: chave rag.indexing.examples.<key> (i18n, no componente)
+  label: string // rótulo em pt-BR (referência)
   text: string
 }
 
@@ -388,9 +389,9 @@ export function neighbors(text: string, k = 3, q = embed(text)): Neighbor[] {
 /* ------------------------------------------------------------ slide data */
 
 export const EXAMPLES: Example[] = [
-  { label: 'Original', text: 'Reembolso do pedido #A-4521 em até 7 dias úteis' },
-  { label: 'Siglas e códigos', text: 'Erro 504 na API OAuth2 do SKU TX-900' },
-  { label: 'Conversacional', text: 'quero meu dinheiro de volta, o produto veio quebrado' },
+  { key: 'original', label: 'Original', text: 'Reembolso do pedido #A-4521 em até 7 dias úteis' },
+  { key: 'codes', label: 'Siglas e códigos', text: 'Erro 504 na API OAuth2 do SKU TX-900' },
+  { key: 'chat', label: 'Conversacional', text: 'quero meu dinheiro de volta, o produto veio quebrado' },
 ]
 export const HEAT = 64 // cells shown (of 768 dims)
 export const HEAT_SCALE = 2.4 / Math.sqrt(768) // |value| that maps to full color

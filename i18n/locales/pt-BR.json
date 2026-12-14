@@ -1,0 +1,13 @@
+{
+  "hub": {
+    "title": "Apresentações",
+    "search": "Buscar",
+    "searchLabel": "Buscar apresentações",
+    "noMatch": "Nada encontrado para “{q}”.",
+    "empty": "Nenhuma apresentação ainda.",
+    "count": "nenhuma apresentação | {n} apresentação | {n} apresentações",
+    "countOf": "{m} de {base}",
+    "slides": "nenhum slide | {n} slide | {n} slides",
+    "tags": "Tags"
+  }
+}

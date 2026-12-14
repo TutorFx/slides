@@ -10,14 +10,28 @@ const fonts = [
 
 export default defineNuxtConfig({
   ssr: false,
-  modules: ['@tresjs/nuxt', here('./modules/decks')],
+  modules: ['@tresjs/nuxt', '@nuxtjs/i18n', here('./modules/decks')],
   tres: { devtools: false },
+  // i18n: pt-BR (padrão) e en. Cada layer (app host, decks) soma os seus arquivos em <layer>/i18n/locales/
+  // declarando os mesmos códigos em `i18n.locales`. Sem prefixo de rota; a escolha fica salva em cookie
+  // (plugins/locale.client.ts) e é trocada pelo <LocaleSwitch> do diretório.
+  i18n: {
+    strategy: 'no_prefix',
+    defaultLocale: 'pt-BR',
+    detectBrowserLanguage: false, // padrão fixo em pt-BR; a preferência salva vem do plugin locale
+    vueI18n: './i18n.config.ts',
+    // textos de slide têm <br>/<code> (renderizados com v-html; conteúdo nosso, não do usuário)
+    compilation: { strictMessage: false },
+    locales: [
+      { code: 'pt-BR', language: 'pt-BR', name: 'Português', file: 'pt-BR.json' },
+      { code: 'en', language: 'en', name: 'English', file: 'en.json' },
+    ],
+  },
   // só o core faz auto-import de componentes (as layers de apresentação importam os seus explicitamente)
   components: [{ path: here('./app/components'), pathPrefix: false }],
   css: [here('./app/assets/css/base.css'), here('./app/assets/css/deck.css')],
   app: {
     head: {
-      htmlAttrs: { lang: 'pt-BR' },
       meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
       link: [
         {

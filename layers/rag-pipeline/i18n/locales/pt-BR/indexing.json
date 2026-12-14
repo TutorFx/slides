@@ -1,0 +1,43 @@
+{
+  "rag": {
+    "indexing": {
+      "chunk": "Chunk",
+      "examplesLabel": "exemplos",
+      "examples": {
+        "original": "Original",
+        "codes": "Siglas e códigos",
+        "chat": "Conversacional"
+      },
+      "tokens": "{n} token | {n} tokens",
+      "removed": "{n} removida | {n} removidas",
+      "terms": "{n} termo | {n} termos",
+      "dense": {
+        "title": "Denso",
+        "sub": "busca semântica: significado, sinônimos",
+        "vector": "vetor",
+        "dims": "64 de 768 dimensões · simulado",
+        "encoder": "encoder",
+        "heatTitle": "64 das 768 dimensões (simulado)",
+        "neighbors": "vizinhos mais próximos · cosseno"
+      },
+      "sparse": {
+        "title": "Esparso",
+        "sub": "busca léxica: termos exatos, códigos, siglas",
+        "inverted": "índice invertido",
+        "idxCount": "{m} de {n} termos | {m} de {n} termo | {m} de {n} termos",
+        "thisChunk": "este chunk (novo)",
+        "lower": "minúsculas",
+        "noAccents": "sem acentos",
+        "stopwords": "stopwords",
+        "stemming": "stemming",
+        "noWords": "nenhuma palavra",
+        "indexer": "indexador",
+        "term": "termo",
+        "postings": "postings",
+        "idf": "idf",
+        "moreTerms": "+{n} termos | +{n} termo | +{n} termos",
+        "noTerms": "nenhum termo para indexar"
+      }
+    }
+  }
+}

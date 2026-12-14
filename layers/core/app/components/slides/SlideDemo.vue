@@ -1,6 +1,6 @@
 <template>
-  <div class="eyebrow anim"><span class="dot" /><span class="t-label">{{ entry?.meta.eyebrow }}</span></div>
-  <h2 class="t-h2 title anim d1">{{ entry?.meta.title }}</h2>
+  <div class="eyebrow anim"><span class="dot" /><span class="t-label">{{ tx(entry?.meta.eyebrow) }}</span></div>
+  <h2 class="t-h2 title anim d1">{{ tx(entry?.meta.title) }}</h2>
   <div
     v-if="hasAuto"
     class="autoplay"
@@ -12,12 +12,12 @@
     /></span>
     <Transition name="ap-cap" mode="out-in"
       ><span :key="caption" class="ap-cap">{{
-        ap.state.paused ? 'pausado, retoma sozinho' : caption
+        ap.state.paused ? t('core.autoplay.paused') : tx(caption)
       }}</span></Transition
     >
   </div>
   <div ref="rootEl" class="demo-root anim d2" @pointerdown="human" @keydown="human">
-    <div v-if="failed" class="demo-fallback">Demo “{{ slide.demo }}” indisponível</div>
+    <div v-if="failed" class="demo-fallback">{{ t('core.demo.unavailable', { id: slide.demo }) }}</div>
     <component :is="component" v-else ref="demo" :ctx="ctx" />
   </div>
 </template>
@@ -30,6 +30,8 @@ import type { Ref } from 'vue'
 import type { DemoCtx, DemoEntry, DemoExposed, DemoSlide } from '../../../types/deck'
 
 const props = defineProps<{ slide: DemoSlide; demos: Record<string, DemoEntry>; active?: boolean; ctx: DemoCtx }>()
+const { tx } = useDeckText()
+const { t } = useI18n()
 const entry = props.demos[props.slide.demo]
 const component = entry ? defineAsyncComponent(entry.component) : null
 const demo = ref<DemoExposed | null>(null),

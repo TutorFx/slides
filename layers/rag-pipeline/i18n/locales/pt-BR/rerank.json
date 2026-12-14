@@ -1,0 +1,42 @@
+{
+  "rag": {
+    "rerank": {
+      "btn": {
+        "original": "Ordem original",
+        "apply": "Aplicar rerank"
+      },
+      "metric": {
+        "precision": "Precisão{'@'}3",
+        "relevant": "relevantes no top-3",
+        "latency": "latência"
+      },
+      "head": {
+        "listRrf": "top-6 da busca híbrida",
+        "listCe": "reordenados pelo cross-encoder",
+        "scoreRrf": "score RRF",
+        "scoreCe": "score cross-encoder",
+        "relevance": "relevância"
+      },
+      "cut": "contexto enviado ao LLM · top-{k}",
+      "rel": {
+        "relevant": "Relevante",
+        "partial": "Parcial",
+        "irrelevant": "Irrelevante"
+      },
+      "caption": "Valores ilustrativos. O RRF quase empata os candidatos; o cross-encoder separa o relevante do ruído.",
+      "question": "pergunta",
+      "document": "documento",
+      "bi": {
+        "role": "busca · rápido",
+        "cosine": "cosseno",
+        "note": "Cada texto vira um vetor, separadamente. Os vetores dos docs já estão no índice."
+      },
+      "cross": {
+        "role": "rerank · preciso",
+        "attention": "atenção sobre o par inteiro",
+        "out": "score de relevância (0 a 1)",
+        "note": "Lê pergunta e documento juntos: mais preciso, mas 1 passada por par, então só no top-k."
+      }
+    }
+  }
+}

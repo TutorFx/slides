@@ -15,11 +15,11 @@
             }
           "
         >
-          {{ m.label }}
+          {{ t(m.label) }}
         </button>
       </div>
       <label class="sl">
-        <span class="sl-lab">Tamanho</span>
+        <span class="sl-lab">{{ t('rag.ingest.size') }}</span>
         <input
           type="range"
           class="range rng-size"
@@ -28,14 +28,16 @@
           step="1"
           :value="state.size"
           :style="{ '--p': pct(state.size, SIZE_MIN, SIZE_MAX) }"
-          aria-label="Tamanho do chunk, em palavras"
+          :aria-label="t('rag.ingest.sizeAria')"
           @input="onRange('size', $event)"
           @change="ctx.pulse()"
         />
-        <span class="sl-val tabular"><span>{{ state.size }}</span><span class="sl-unit">palavras</span></span>
+        <span class="sl-val tabular"
+          ><span>{{ state.size }}</span><span class="sl-unit">{{ t('rag.ingest.words') }}</span></span
+        >
       </label>
       <label class="sl">
-        <span class="sl-lab">Overlap</span>
+        <span class="sl-lab">{{ t('rag.ingest.overlap') }}</span>
         <input
           type="range"
           class="range rng-ov"
@@ -44,11 +46,13 @@
           step="1"
           :value="state.overlap"
           :style="{ '--p': pct(state.overlap, OV_MIN, OV_MAX) }"
-          aria-label="Overlap, em palavras"
+          :aria-label="t('rag.ingest.overlapAria')"
           @input="onRange('overlap', $event)"
           @change="ctx.pulse()"
         />
-        <span class="sl-val tabular"><span>{{ state.overlap }}</span><span class="sl-unit">palavras</span></span>
+        <span class="sl-val tabular"
+          ><span>{{ state.overlap }}</span><span class="sl-unit">{{ t('rag.ingest.words') }}</span></span
+        >
       </label>
     </div>
     <div class="main" :class="{ rm: still }">
@@ -81,7 +85,7 @@
         <p class="desc">{{ desc }}</p>
         <div class="stats">
           <div v-for="k in STAT_KEYS" :key="k" class="stat" :class="[`stat-${k}`, statClass[k]]">
-            <div class="stat-lab">{{ STAT_DEF[k].label }}</div>
+            <div class="stat-lab">{{ t(STAT_DEF[k].label) }}</div>
             <div class="stat-val">
               <span
                 :ref="
@@ -92,15 +96,15 @@
                 class="num"
                 >0</span
               >
-              <span v-if="STAT_DEF[k].unit" class="unit">{{ STAT_DEF[k].unit }}</span>
+              <span v-if="STAT_DEF[k].unit" class="unit">{{ t(STAT_DEF[k].unit, { n: doc.sentences.length }) }}</span>
             </div>
           </div>
         </div>
         <div class="legend">
-          <span class="lg"><span class="sw chunk" />chunk</span>
-          <span class="lg"><span class="sw ov" />overlap</span>
-          <span class="lg"><span class="sw mk" />corte</span>
-          <span class="lg"><span class="sw mk bad" />frase partida</span>
+          <span class="lg"><span class="sw chunk" />{{ t('rag.ingest.legend.chunk') }}</span>
+          <span class="lg"><span class="sw ov" />{{ t('rag.ingest.legend.overlap') }}</span>
+          <span class="lg"><span class="sw mk" />{{ t('rag.ingest.legend.cut') }}</span>
+          <span class="lg"><span class="sw mk bad" />{{ t('rag.ingest.legend.broken') }}</span>
         </div>
       </div>
     </div>
@@ -116,6 +120,7 @@ import { DOC, analyze, STRATEGIES, chunkStats, MODES, DESC } from '../../lib/log
 
 const props = defineProps<{ ctx: DemoCtx }>()
 const ctx = props.ctx
+const { t } = useI18n()
 
 type StatKey = 'count' | 'avg' | 'red' | 'cut'
 /** .num animado: countUp guarda o rAF em curso em _raf */
@@ -140,10 +145,10 @@ const state = reactive<{ mode: Strategy; size: number; overlap: number }>({ mode
 
 const STAT_KEYS: StatKey[] = ['count', 'avg', 'red', 'cut']
 const STAT_DEF: Record<StatKey, { label: string; unit: string }> = {
-  count: { label: 'Chunks', unit: '' },
-  avg: { label: 'Tamanho médio', unit: 'palavras' },
-  red: { label: 'Redundância por overlap', unit: '' },
-  cut: { label: 'Frases cortadas', unit: `de ${doc.sentences.length}` },
+  count: { label: 'rag.ingest.stat.count', unit: '' },
+  avg: { label: 'rag.ingest.stat.avg', unit: 'rag.ingest.words' },
+  red: { label: 'rag.ingest.stat.red', unit: '' },
+  cut: { label: 'rag.ingest.stat.cut', unit: 'rag.ingest.stat.cutOf' }, // unit: chave de i18n ({n} = total de frases)
 }
 const numEls: Partial<Record<StatKey, Element | ComponentPublicInstance>> = {}
 
@@ -189,7 +194,10 @@ const marks = computed(() => {
   for (const c of st.value.cuts) m[c.pos - 1] = c.broken ? 'cut bad' : 'cut'
   return m
 })
-const desc = computed(() => DESC[state.mode](state.size, state.overlap))
+const desc = computed(() => {
+  const d = DESC[state.mode](state.size, state.overlap)
+  return t(d.key, d.params)
+})
 const statClass = computed((): Partial<Record<StatKey, Record<string, boolean>>> => ({
   cut: { bad: st.value.cut > 0, good: st.value.cut === 0 },
 }))

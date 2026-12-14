@@ -1,0 +1,42 @@
+{
+  "rag": {
+    "rerank": {
+      "btn": {
+        "original": "Original order",
+        "apply": "Apply rerank"
+      },
+      "metric": {
+        "precision": "Precision{'@'}3",
+        "relevant": "relevant in top-3",
+        "latency": "latency"
+      },
+      "head": {
+        "listRrf": "top-6 from hybrid search",
+        "listCe": "reordered by the cross-encoder",
+        "scoreRrf": "RRF score",
+        "scoreCe": "cross-encoder score",
+        "relevance": "relevance"
+      },
+      "cut": "context sent to the LLM · top-{k}",
+      "rel": {
+        "relevant": "Relevant",
+        "partial": "Partial",
+        "irrelevant": "Irrelevant"
+      },
+      "caption": "Illustrative values. RRF nearly ties the candidates; the cross-encoder separates the relevant from the noise.",
+      "question": "question",
+      "document": "document",
+      "bi": {
+        "role": "search · fast",
+        "cosine": "cosine",
+        "note": "Each text becomes a vector, separately. The doc vectors are already in the index."
+      },
+      "cross": {
+        "role": "rerank · precise",
+        "attention": "attention over the whole pair",
+        "out": "relevance score (0 to 1)",
+        "note": "Reads question and document together: more precise, but 1 pass per pair, so only on the top-k."
+      }
+    }
+  }
+}

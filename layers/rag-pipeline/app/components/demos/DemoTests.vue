@@ -11,24 +11,26 @@
             :class="{ on: sel === c.key }"
             @click="select(c.key, true)"
           >
-            {{ c.label }}
+            {{ t(`rag.tests.cfg.${c.key}`) }}
           </button>
         </div>
         <div class="ts-cards">
           <div v-for="(cd, i) in cards" :key="cd.m.key" class="ts-card">
-            <div class="ts-clabel"><span class="dot" :class="'accent-' + cd.m.color" />{{ cd.m.label }}</div>
-            <div class="ts-val">{{ fmt(vals[i]!) }}</div>
+            <div class="ts-clabel">
+              <span class="dot" :class="'accent-' + cd.m.color" />{{ t(`rag.tests.metric.${cd.m.key}`) }}
+            </div>
+            <div class="ts-val">{{ num(vals[i]!) }}</div>
             <div class="ts-delta" :class="{ base: isBase }">
               <span class="ms">arrow_upward</span>
-              <span class="ts-dnum">{{ isBase ? '' : fmtDelta(delta(sel, cd.m.key)) }}</span>
-              <span class="ts-dtxt">{{ isBase ? 'linha de base' : 'vs. só vetorial' }}</span>
+              <span class="ts-dnum">{{ isBase ? '' : fmtDelta(delta(sel, cd.m.key), locale) }}</span>
+              <span class="ts-dtxt">{{ isBase ? t('rag.tests.baseline') : t('rag.tests.vsBaseline') }}</span>
             </div>
           </div>
         </div>
         <svg class="ts-chart" :width="L.W" :height="L.H" :viewBox="`0 0 ${L.W} ${L.H}`">
           <template v-for="v in TICKS" :key="v">
             <line :class="v ? 'ts-grid' : 'ts-axis'" :x1="L.padL" :x2="L.W - L.padR" :y1="L.y(v)" :y2="L.y(v)" />
-            <text class="ts-ylab" :x="L.padL - 16" :y="L.y(v)">{{ fmt(v) }}</text>
+            <text class="ts-ylab" :x="L.padL - 16" :y="L.y(v)">{{ num(v) }}</text>
           </template>
           <g
             v-for="(c, gi) in CONFIGS"
@@ -45,29 +47,34 @@
                 :d="barPath(L.x(gi, mi), L.barW, L.base, L.plotH * cur[gi * NM + mi]!)"
               />
               <text class="ts-vlab" :x="L.x(gi, mi) + L.barW / 2" :y="L.y(cur[gi * NM + mi]!) - 12">
-                {{ fmt(c.m[m.key]) }}
+                {{ num(c.m[m.key]) }}
               </text>
             </template>
-            <text class="ts-xlab" :x="L.padL + L.slot * (gi + 0.5)" :y="L.H - 12">{{ c.label }}</text>
+            <text class="ts-xlab" :x="L.padL + L.slot * (gi + 0.5)" :y="L.H - 12">
+              {{ t(`rag.tests.cfg.${c.key}`) }}
+            </text>
           </g>
         </svg>
       </div>
       <div class="ts-right">
         <div class="ts-gate" :class="{ ok: gateOk }">
-          <span class="ts-gname">Gate do CI</span>
-          <span class="ts-grule">{{ GATE.label }} ≥ {{ fmt(GATE.min) }}</span>
+          <span class="ts-gname">{{ t('rag.tests.gate') }}</span>
+          <span class="ts-grule">{{ t(`rag.tests.metric.${GATE.metric}`) }} ≥ {{ num(GATE.min) }}</span>
           <span ref="gateStatus" class="ts-gstatus">
             <span class="ms fill">{{ gateOk ? 'check_circle' : 'block' }}</span>
-            <span>{{ gateOk ? 'Aprovado' : 'Bloqueado' }}</span>
+            <span>{{ gateOk ? t('rag.tests.approved') : t('rag.tests.blocked') }}</span>
           </span>
         </div>
         <div class="ts-ghead">
-          <span class="ts-gtitle">Golden set</span>
-          <span class="ts-gcount"><b>{{ pass.text }}</b> de {{ GOLDEN.length }} passaram</span>
+          <span class="ts-gtitle">{{ t('rag.tests.golden') }}</span>
+          <i18n-t keypath="rag.tests.passed" tag="span" class="ts-gcount" scope="global"
+            ><template #n><b>{{ pass.text }}</b></template
+            ><template #total>{{ GOLDEN.length }}</template></i18n-t
+          >
         </div>
         <div class="ts-gh ts-gcols">
-          <span>pergunta → doc esperado</span>
-          <span>posição</span>
+          <span>{{ t('rag.tests.colCase') }}</span>
+          <span>{{ t('rag.tests.colRank') }}</span>
           <span />
         </div>
         <div v-for="(r, i) in rows" :key="i" class="ts-case ts-gcols">
@@ -78,15 +85,14 @@
               <span>{{ r.c.doc }}</span>
             </div>
           </div>
-          <span class="ts-rank">{{ r.text }}</span>
+          <span class="ts-rank">{{ r.text && t('rag.tests.rank', { n: r.text }) }}</span>
           <span :ref="(el) => (tagEls[i] = el)" class="tag" :class="r.ok ? 'accent-green' : 'accent-red'">
             <span class="ms">{{ r.ok ? 'check' : 'close' }}</span>
-            <span>{{ r.ok ? 'Passou' : 'Falhou' }}</span>
+            <span>{{ r.ok ? t('rag.tests.pass') : t('rag.tests.fail') }}</span>
           </span>
         </div>
         <div class="ts-note">
-          Passa se o doc esperado chega ao top-{{ CONTEXT_K }} (contexto do LLM). Amostra de {{ GOLDEN.length }} dos
-          {{ GOLDEN_SIZE }} casos; valores ilustrativos.
+          {{ t('rag.tests.note', { k: CONTEXT_K, n: GOLDEN.length, total: GOLDEN_SIZE }) }}
         </div>
       </div>
     </div>
@@ -117,6 +123,9 @@ import {
 } from '../../lib/logic/tests'
 
 const props = defineProps<{ ctx: DemoCtx }>()
+const { t, locale } = useI18n()
+/** número com 2 casas no idioma da interface (0,68 · 0.68) */
+const num = (v: number) => fmt(v, 2, locale.value)
 
 /** contador inteiro animado: texto exibido, dv (= dataset.v do countUp) e rAF em curso */
 interface Counter {
@@ -165,8 +174,8 @@ function countBR(i: number, to: number, { duration = 600 }: { duration?: number 
   const from = vals[i] ?? 0,
     t0 = performance.now()
   cancelAnimationFrame(valRaf[i]!) // um rAF (ou 0) por métrica
-  const step = (t: number) => {
-    const k = Math.min(1, Math.max(0, (t - t0) / duration)),
+  const step = (now: number) => {
+    const k = Math.min(1, Math.max(0, (now - t0) / duration)),
       e = 1 - Math.pow(1 - k, 3)
     vals[i] = from + (to - from) * e
     if (k < 1) valRaf[i] = requestAnimationFrame(step)
@@ -181,8 +190,8 @@ function countUp(o: Counter, to: number, { duration = 700, suffix = '' }: { dura
   const from = parseFloat(o.dv ?? o.text) || 0
   const t0 = performance.now()
   cancelAnimationFrame(o.raf)
-  const step = (t: number) => {
-    const k = Math.min(1, (t - t0) / duration),
+  const step = (now: number) => {
+    const k = Math.min(1, (now - t0) / duration),
       e = 1 - Math.pow(1 - k, 3)
     o.text = (from + (to - from) * e).toFixed(0) + suffix
     if (k < 1) o.raf = requestAnimationFrame(step)
@@ -203,10 +212,10 @@ function growBars() {
   })
   const t0 = performance.now(),
     D = 600
-  const tick = (t: number) => {
+  const tick = (now: number) => {
     let done = true
     bars.forEach((b, i) => {
-      const k = Math.min(1, Math.max(0, (t - t0 - (b.gi * 120 + b.mi * 40)) / D))
+      const k = Math.min(1, Math.max(0, (now - t0 - (b.gi * 120 + b.mi * 40)) / D))
       if (k < 1) done = false
       cur[i] = b.value * (1 - Math.pow(1 - k, 3))
     })
@@ -230,8 +239,8 @@ function select(key: ConfigKey, user: boolean) {
     const ok = passes(r.c, key),
       changed = r.ok !== null && r.ok !== ok
     r.ok = ok
-    if (anim) countUp(r, r.c.rank[key], { suffix: 'º', duration: 500 })
-    else setInt(r, r.c.rank[key], 'º')
+    if (anim) countUp(r, r.c.rank[key], { duration: 500 }) // ordinal (º / #) vem de rag.tests.rank
+    else setInt(r, r.c.rank[key])
     if (anim && changed)
       asEl(tagEls[i])?.animate(
         [
@@ -296,7 +305,7 @@ function leave() {
   })
   METRICS.forEach((m, i) => setBR(i, metricValue(sel.value, m.key)))
   setInt(pass, passCount(sel.value))
-  rows.forEach((r) => setInt(r, r.c.rank[sel.value], 'º'))
+  rows.forEach((r) => setInt(r, r.c.rank[sel.value]))
 }
 
 onBeforeUnmount(() => {

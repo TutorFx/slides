@@ -8,12 +8,12 @@ export type MetricKey = 'recall' | 'mrr' | 'ndcg' | 'fid'
 export type ConfigKey = 'vetorial' | 'hibrida' | 'rerank'
 export interface Metric {
   key: MetricKey
-  label: string
+  label: string // rótulo pt-BR (a demo exibe rag.tests.metric.<key>)
   color: string
 }
 export interface Config {
   key: ConfigKey
-  label: string
+  label: string // rótulo pt-BR (a demo exibe rag.tests.cfg.<key>)
   m: Record<MetricKey, number>
 }
 /** Caso do golden set: rank = posição do doc esperado em cada configuração. */
@@ -92,14 +92,14 @@ export const GOLDEN: GoldenCase[] = [
 ]
 
 // ---------------------------------------------------------- pure logic
-const NF: Record<number, Intl.NumberFormat> = {}
-/** pt-BR number with fixed decimals: fmt(0.8) → "0,80". */
-export function fmt(v: number, d = 2) {
-  NF[d] ??= new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })
-  return NF[d]!.format(v)
+const NF: Record<string, Intl.NumberFormat> = {}
+/** Number with fixed decimals in the given locale: fmt(0.8) → "0,80" (pt-BR) · fmt(0.8, 2, 'en') → "0.80". */
+export function fmt(v: number, d = 2, locale = 'pt-BR') {
+  NF[`${locale}:${d}`] ??= new Intl.NumberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d })
+  return NF[`${locale}:${d}`]!.format(v)
 }
-/** Signed pt-BR delta: +0,16 / −0,05 / 0,00. */
-export const fmtDelta = (d: number) => (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d))
+/** Signed delta: +0,16 / −0,05 / 0,00 (pt-BR) · +0.16 (en). */
+export const fmtDelta = (d: number, locale = 'pt-BR') => (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d), 2, locale)
 
 export const config = (key: ConfigKey) => CONFIGS.find((c) => c.key === key)
 export const metricValue = (cfg: ConfigKey, metric: MetricKey) => config(cfg)!.m[metric] // CONFIGS cobre todo ConfigKey

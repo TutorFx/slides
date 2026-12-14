@@ -7,4 +7,11 @@ export default defineNuxtConfig({
   // o diretório importa seus componentes explicitamente; só o core faz auto-import
   components: [],
   app: { head: { title: 'Apresentações' } },
+  // textos do diretório (i18n/locales/); o módulo e o seletor de idioma vêm do core
+  i18n: {
+    locales: [
+      { code: 'pt-BR', file: 'pt-BR.json' },
+      { code: 'en', file: 'en.json' },
+    ],
+  },
 })
